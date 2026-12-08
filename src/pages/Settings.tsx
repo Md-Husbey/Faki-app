@@ -92,8 +92,8 @@ export default function SettingsPage() {
           </h2>
           <p className="mb-4 text-sm text-slate-600">
             {t(
-              'Anyone can add or change a photo. Photos stay on this device only and are never put online.',
-              'যে কেউ ছবি দিতে বা বদলাতে পারবে। ছবি শুধু এই ডিভাইসেই থাকে, ইন্টারনেটে যায় না।',
+              'The app comes with your photos. Anyone can change them here; a new photo stays on this device only.',
+              'অ্যাপে আপনাদের ছবি দেওয়া আছে। যে কেউ এখানে বদলাতে পারবে; নতুন ছবি শুধু এই ডিভাইসেই থাকে।',
             )}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -258,11 +258,11 @@ function PhotoCard({ role }: { role: Role }) {
         <div className="text-xs text-slate-500">{role === 'wife' ? t('Wife', 'বউ') : t('Husband', 'জামাই')}</div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Button size="sm" onClick={() => ref.current?.click()} disabled={busy} className="min-h-9">
-            <Upload className="size-3.5" /> {busy ? t('Processing…', 'প্রস্তুত হচ্ছে…') : photo ? t('Change', 'বদলান') : t('Upload', 'ছবি দিন')}
+            <Upload className="size-3.5" /> {busy ? t('Processing…', 'প্রস্তুত হচ্ছে…') : t('Change', 'বদলান')}
           </Button>
           {photo && (
             <Button size="sm" variant="ghost" onClick={() => updateSettings({ [key]: undefined })} className="min-h-9">
-              <Trash2 className="size-3.5" /> {t('Remove', 'সরান')}
+              <RotateCcw className="size-3.5" /> {t('Use default', 'আগের ছবি')}
             </Button>
           )}
         </div>
