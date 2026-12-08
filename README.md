@@ -1,5 +1,11 @@
 # 🧺 Laundry Love – Our Laundry & Payment Tracker
 
+### 🌐 Live app: **https://md-husbey.github.io/Faki-app/**
+
+📖 **New here? Read the [User Manual](USER_MANUAL.md)** (step-by-step guide for wife and husband). There is also a short **Help** page inside the app.
+
+[![Deploy to GitHub Pages](https://github.com/Md-Husbey/Faki-app/actions/workflows/deploy.yml/badge.svg)](https://github.com/Md-Husbey/Faki-app/actions/workflows/deploy.yml)
+
 A friendly laundry and payment tracker for a husband and wife.
 
 - 👩 **Wife**: adds each piece of clothing, sets its washing price, moves it through the washing steps, records payments and sends funny reminders.
@@ -24,6 +30,7 @@ Built with **React + Vite + TypeScript + Tailwind CSS + Lucide icons**. No backe
 | **Messages** | Friendly, funny, romantic, gentle and thank-you messages with the real amounts filled in. Copy, Share on WhatsApp, and a shared message board. Nothing is ever sent without your tap. |
 | **Reports** | Today / this week / this month / all time / custom dates, search, daily/weekly/monthly tables, most washed clothes, method stats, ratings. CSV export and print. |
 | **Settings** | Names, husband's WhatsApp number, billing rule, overdue days, backup / restore (JSON), demo data, clear all. |
+| **Help** | Short in-app guide to every feature, with a link to the full [User Manual](USER_MANUAL.md). |
 
 ### How the money is calculated
 

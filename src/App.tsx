@@ -10,6 +10,7 @@ import Payments from './pages/Payments';
 import Messages from './pages/Messages';
 import Reports from './pages/Reports';
 import SettingsPage from './pages/Settings';
+import Help from './pages/Help';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/messages" element={<Messages />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/help" element={<Help />} />
         <Route
           path="*"
           element={

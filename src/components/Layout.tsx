@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   BarChart3,
+  BookOpen,
   Heart,
   LayoutDashboard,
   Menu,
@@ -27,6 +28,7 @@ export const NAV = [
   { to: '/messages', label: 'Messages', icon: MessageCircleHeart },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/help', label: 'Help', icon: BookOpen },
 ];
 
 function RoleSwitch() {
