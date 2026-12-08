@@ -1,8 +1,9 @@
 import type { ClothItem } from '../types';
+import { t } from '../i18n';
 import { STATUS_LABEL, STATUS_STYLE } from '../lib/constants';
 import { Badge } from './ui';
 
-const CATEGORY_EMOJI: Record<string, string> = {
+export const CATEGORY_EMOJI: Record<string, string> = {
   Shirt: '👔',
   'T-Shirt': '👕',
   Pant: '👖',
@@ -30,6 +31,6 @@ export function ItemThumb({ item, size = 'md' }: { item: ClothItem; size?: 'sm' 
 }
 
 export function StatusBadge({ item }: { item: ClothItem }) {
-  if (item.cancelled) return <Badge className="bg-slate-200 text-slate-600 line-through">Cancelled</Badge>;
+  if (item.cancelled) return <Badge className="bg-slate-200 text-slate-600 line-through">{t('Cancelled', 'বাতিল')}</Badge>;
   return <Badge className={STATUS_STYLE[item.status]}>{STATUS_LABEL[item.status]}</Badge>;
 }

@@ -6,9 +6,11 @@ import App from './App';
 import { ToastProvider } from './store/ToastContext';
 import { DataProvider } from './store/DataContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LangProvider } from './i18n';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <LangProvider>
     <ErrorBoundary>
       {/* HashRouter: deep links work on GitHub Pages without server rewrites. */}
       <HashRouter>
@@ -19,5 +21,6 @@ createRoot(document.getElementById('root')!).render(
         </ToastProvider>
       </HashRouter>
     </ErrorBoundary>
+    </LangProvider>
   </StrictMode>,
 );

@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Nunito', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fredoka', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Nunito', 'Baloo Da 2', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Baloo Da 2', 'Nunito', ui-sans-serif, system-ui, sans-serif;
 
   --animate-pop: pop 0.25s ease-out;
   --animate-fade-up: fade-up 0.35s ease-out both;
@@ -21,6 +21,17 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-6px); }
   }
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-confetti: confetti 1.6s ease-out forwards;
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes confetti {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+  }
   @keyframes wiggle {
     0%, 100% { transform: rotate(-3deg); }
     50% { transform: rotate(3deg); }
@@ -29,6 +40,9 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
+  /* Bangla letters need a little more size to read comfortably. */
+  html[lang='bn'] { font-size: 106.25%; }
+  html[lang='bn'] .label { text-transform: none; letter-spacing: 0; }
   body {
     @apply bg-white text-slate-800 antialiased;
     background-image:

@@ -1,6 +1,7 @@
 import type { AppData, BillingRule, ClothItem, ItemStatus } from '../types';
 import { STATUS_ORDER } from './constants';
 import { daysBetween, money } from './format';
+import { bi } from '../i18n';
 
 export type PayState = 'unpaid' | 'partial' | 'paid' | 'credit';
 
@@ -81,12 +82,12 @@ export function computeBill(data: Pick<AppData, 'items' | 'adjustments' | 'payme
   };
 }
 
-export const PAY_STATE_LABEL: Record<PayState, string> = {
-  unpaid: 'Unpaid',
-  partial: 'Partially Paid',
-  paid: 'Fully Paid',
-  credit: 'Paid in Advance',
-};
+export const PAY_STATE_LABEL = bi<PayState>({
+  unpaid: ['Unpaid', 'বাকি'],
+  partial: ['Partially Paid', 'কিছুটা দেওয়া হয়েছে'],
+  paid: ['Fully Paid', 'সব শোধ'],
+  credit: ['Paid in Advance', 'আগাম দেওয়া'],
+});
 
 export const PAY_STATE_STYLE: Record<PayState, string> = {
   unpaid: 'bg-rose-100 text-rose-800',

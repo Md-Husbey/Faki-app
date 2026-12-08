@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Ban, CalendarDays, Pencil, Plus, RotateCcw, Search, Star, Trash2, WashingMachine } from 'lucide-react';
 import { useData } from '../store/DataContext';
 import { CATEGORIES, type ClothItem, type ItemStatus } from '../types';
-import { DIRTINESS_LABEL, DIRTINESS_STYLE, METHOD_LABEL, STATUS_LABEL, STATUS_ORDER, progressLabel } from '../lib/constants';
+import { CATEGORY_LABEL, DIRTINESS_LABEL, DIRTINESS_STYLE, METHOD_LABEL, STATUS_LABEL, STATUS_ORDER, categoryLabel, progressLabel } from '../lib/constants';
 import { formatBDT, formatDate } from '../lib/format';
 import { isBillable, lineTotal } from '../lib/billing';
 import { Badge, Button, ConfirmDialog, EmptyState, IconButton, PageHeader, ProgressBar } from '../components/ui';
@@ -10,6 +10,7 @@ import { ItemForm } from '../components/ItemForm';
 import { ActivityForm } from '../components/ActivityForm';
 import { ReviewForm } from '../components/ReviewForm';
 import { ItemThumb, StatusBadge } from '../components/ItemBits';
+import { num, t } from '../i18n';
 
 export default function Clothes() {
   const { data, role, deleteItem, setCancelled } = useData();
@@ -27,7 +28,7 @@ export default function Clothes() {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return data.items.filter((i) => {
-      if (q && !`${i.name} ${i.category} ${i.instructions}`.toLowerCase().includes(q)) return false;
+      if (q && !`${i.name} ${i.category} ${categoryLabel(i.category)} ${i.instructions}`.toLowerCase().includes(q)) return false;
       if (category !== 'all' && i.category !== category) return false;
       if (status === 'cancelled') return i.cancelled;
       if (status !== 'all') return !i.cancelled && i.status === status;
@@ -43,17 +44,17 @@ export default function Clothes() {
   return (
     <>
       <PageHeader
-        title="Clothes"
+        title={t('Clothes', 'কাপড়')}
         emoji="👕"
         subtitle={
           isWife
-            ? 'Add each clothing item, set its price and keep everything up to date.'
-            : 'All the clothes sent for washing. Only the wife can edit them.'
+            ? t('Add clothes in 2 taps. The price fills in by itself.', '২ ট্যাপে কাপড় যোগ করুন। দাম নিজে থেকেই বসে যায়।')
+            : t('All the clothes sent for washing. Only the wife can edit them.', 'ধোয়ার জন্য দেওয়া সব কাপড়। শুধু বউ বদলাতে পারবে।')
         }
         actions={
           isWife && (
-            <Button onClick={openNew}>
-              <Plus className="size-4" /> Add clothes
+            <Button onClick={openNew} className="min-h-11">
+              <Plus className="size-4" /> {t('Add clothes', 'কাপড় যোগ করুন')}
             </Button>
           )
         }
@@ -61,41 +62,47 @@ export default function Clothes() {
 
       <div className="card mb-5 grid gap-3 !p-4 sm:grid-cols-[1fr_auto_auto]">
         <label className="relative">
-          <span className="sr-only">Search clothes</span>
+          <span className="sr-only">{t('Search clothes', 'কাপড় খুঁজুন')}</span>
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
-          <input className="input pl-10" placeholder="Search by name, category, instructions…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input pl-10" placeholder={t('Search by name, category, instructions…', 'নাম, ধরন বা নির্দেশনা দিয়ে খুঁজুন…')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <label>
-          <span className="sr-only">Category</span>
+          <span className="sr-only">{t('Category', 'ধরন')}</span>
           <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="all">All categories</option>
+            <option value="all">{t('All categories', 'সব ধরন')}</option>
             {CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {CATEGORY_LABEL[c]}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          <span className="sr-only">Status</span>
+          <span className="sr-only">{t('Status', 'অবস্থা')}</span>
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-            <option value="all">All statuses</option>
+            <option value="all">{t('All statuses', 'সব অবস্থা')}</option>
             {STATUS_ORDER.map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABEL[s]}
               </option>
             ))}
-            <option value="cancelled">Cancelled</option>
+            <option value="cancelled">{t('Cancelled', 'বাতিল')}</option>
           </select>
         </label>
       </div>
 
       {data.items.length === 0 ? (
         <EmptyState
-          title="No clothes yet"
-          text={isWife ? 'Add the first clothing item to start tracking laundry and earnings.' : 'Nothing has been added for washing yet.'}
-          action={isWife && <Button onClick={openNew}><Plus className="size-4" /> Add clothes</Button>}
+          title={t('No clothes yet', 'এখনো কোনো কাপড় নেই')}
+          text={
+            isWife
+              ? t('Add the first clothing item to start tracking laundry and earnings.', 'প্রথম কাপড়টা যোগ করে লন্ড্রি আর আয়ের হিসাব শুরু করুন।')
+              : t('Nothing has been added for washing yet.', 'ধোয়ার জন্য এখনো কিছু যোগ হয়নি।')
+          }
+          action={isWife && <Button onClick={openNew}><Plus className="size-4" /> {t('Add clothes', 'কাপড় যোগ করুন')}</Button>}
         />
       ) : list.length === 0 ? (
-        <EmptyState emoji="🔍" title="No matching clothes" text="Try a different search or filter." />
+        <EmptyState emoji="🔍" title={t('No matching clothes', 'মিলে এমন কাপড় নেই')} text={t('Try a different search or filter.', 'অন্যভাবে খুঁজে দেখুন।')} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((item, idx) => {
@@ -111,7 +118,7 @@ export default function Clothes() {
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-base font-semibold text-slate-800">{item.name}</h3>
                     <div className="text-xs text-slate-500">
-                      {item.category} · {METHOD_LABEL[item.method]}
+                      {categoryLabel(item.category)} · {METHOD_LABEL[item.method]}
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       <StatusBadge item={item} />
@@ -122,28 +129,28 @@ export default function Clothes() {
 
                 <div className="grid grid-cols-3 rounded-2xl bg-violet-50/60 p-2.5 text-center">
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">Qty</div>
-                    <div className="font-bold tabular-nums">{item.quantity}</div>
+                    <div className="text-[11px] font-bold text-slate-500">{t('Qty', 'সংখ্যা')}</div>
+                    <div className="font-bold tabular-nums">{num(item.quantity)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">Price</div>
+                    <div className="text-[11px] font-bold text-slate-500">{t('Price', 'দাম')}</div>
                     <div className="font-bold tabular-nums">{formatBDT(item.price)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase">Total</div>
+                    <div className="text-[11px] font-bold text-slate-500">{t('Total', 'মোট')}</div>
                     <div className={`font-bold tabular-nums ${billable ? 'text-violet-700' : 'text-slate-400 line-through'}`}>
                       {formatBDT(lineTotal(item))}
                     </div>
                   </div>
                 </div>
                 {!billable && !item.cancelled && (
-                  <p className="-mt-1 text-[11px] text-slate-400">Not billed yet (see billing rule in Settings).</p>
+                  <p className="-mt-1 text-[11px] text-slate-400">{t('Not billed yet (see billing rule in Settings).', 'এখনো বিল হয়নি (সেটিংসে বিলের নিয়ম দেখুন)।')}</p>
                 )}
 
                 <div>
                   <div className="mb-1 flex justify-between text-xs font-semibold text-slate-500">
                     <span>{progressLabel(item.progress)}</span>
-                    <span className="tabular-nums">{item.progress}%</span>
+                    <span className="tabular-nums">{num(item.progress)}%</span>
                   </div>
                   <ProgressBar value={item.progress} />
                 </div>
@@ -162,22 +169,22 @@ export default function Clothes() {
                         {!item.cancelled && (
                           <>
                             <Button size="sm" variant="secondary" onClick={() => { setEditing(item); setFormOpen(true); }}>
-                              <Pencil className="size-3.5" /> Update
+                              <Pencil className="size-3.5" /> {t('Edit', 'বদলান')}
                             </Button>
-                            <IconButton label="Update laundry status" onClick={() => setActivity(item)}>
+                            <IconButton label={t('Update laundry status', 'ধোয়ার অবস্থা আপডেট')} onClick={() => setActivity(item)}>
                               <WashingMachine className="size-4" />
                             </IconButton>
-                            <IconButton label="Cancel item (stop billing)" onClick={() => setConfirm({ kind: 'cancel', item })}>
+                            <IconButton label={t('Cancel item (stop billing)', 'বাতিল করুন (বিল বন্ধ)')} onClick={() => setConfirm({ kind: 'cancel', item })}>
                               <Ban className="size-4" />
                             </IconButton>
                           </>
                         )}
                         {item.cancelled && (
                           <Button size="sm" variant="secondary" onClick={() => setCancelled(item.id, false)}>
-                            <RotateCcw className="size-3.5" /> Restore
+                            <RotateCcw className="size-3.5" /> {t('Restore', 'ফিরিয়ে আনুন')}
                           </Button>
                         )}
-                        <IconButton label="Delete item" tone="danger" onClick={() => setConfirm({ kind: 'delete', item })}>
+                        <IconButton label={t('Delete item', 'মুছে ফেলুন')} tone="danger" onClick={() => setConfirm({ kind: 'delete', item })}>
                           <Trash2 className="size-4" />
                         </IconButton>
                       </>
@@ -186,11 +193,11 @@ export default function Clothes() {
                       !item.cancelled &&
                       (reviewed.has(item.id) ? (
                         <Badge className="bg-amber-50 text-amber-700">
-                          <Star className="size-3 fill-amber-400 text-amber-400" /> Reviewed
+                          <Star className="size-3 fill-amber-400 text-amber-400" /> {t('Reviewed', 'রিভিউ দেওয়া হয়েছে')}
                         </Badge>
                       ) : (
                         <Button size="sm" onClick={() => setReviewing(item)}>
-                          <Star className="size-3.5" /> Review
+                          <Star className="size-3.5" /> {t('Rate', 'রেটিং দিন')}
                         </Button>
                       ))
                     )}
@@ -207,16 +214,21 @@ export default function Clothes() {
       <ReviewForm item={reviewing} onClose={() => setReviewing(null)} />
       <ConfirmDialog
         open={!!confirm}
-        title={confirm?.kind === 'delete' ? 'Delete this item?' : 'Cancel this item?'}
-        confirmLabel={confirm?.kind === 'delete' ? 'Delete' : 'Cancel item'}
+        title={confirm?.kind === 'delete' ? t('Delete this item?', 'এই কাপড়টা মুছে ফেলবেন?') : t('Cancel this item?', 'এই কাপড়টা বাতিল করবেন?')}
+        confirmLabel={confirm?.kind === 'delete' ? t('Delete', 'মুছে ফেলুন') : t('Cancel item', 'বাতিল করুন')}
         message={
           confirm?.kind === 'delete' ? (
             <>
-              <b>{confirm.item.name}</b> and its reviews will be removed permanently. It will no longer be billed. This cannot be undone.
+              <b>{confirm.item.name}</b>{' '}
+              {t(
+                'and its reviews will be removed permanently. It will no longer be billed. This cannot be undone.',
+                'আর এর রিভিউ চিরতরে মুছে যাবে। আর বিল হবে না। এটা ফেরানো যাবে না।',
+              )}
             </>
           ) : (
             <>
-              <b>{confirm?.item.name}</b> will stay in the history but will <b>not be billed</b>. You can restore it later.
+              <b>{confirm?.item.name}</b>{' '}
+              {t('will stay in the history but will not be billed. You can restore it later.', 'ইতিহাসে থাকবে কিন্তু বিল হবে না। পরে ফিরিয়ে আনা যাবে।')}
             </>
           )
         }

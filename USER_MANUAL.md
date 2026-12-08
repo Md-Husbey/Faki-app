@@ -6,6 +6,28 @@ This guide is for the two people using the app: the **wife** (she does the laund
 
 ---
 
+## ✨ What's new · নতুন কী আছে
+
+**English**
+- **বাংলা + English:** tap **বাংলা | EN** at the top. Each phone remembers its own language. The first time you open the app it asks which one you like.
+- **Profile photos:** *Settings → Profile photos → Upload*. Anyone can add or change the wife's or husband's photo. Photos stay on that phone only.
+- **Easier Home:** the **What now?** card shows the one next thing to do. Press **Done** and the item moves to the next step, with a little celebration.
+- **Add clothes in 2 taps:** pick what it is and how dirty it is. The price fills in by itself. Everything else is under *More details*.
+- **Washy (ধোপা-বট):** the washing-machine mascot cheers the wife on and teases the husband about the bill.
+- **Paying:** tap bKash, Nagad or Cash instead of choosing from a list.
+
+**বাংলা**
+- **বাংলা + English:** উপরে **বাংলা | EN** চাপুন। প্রতিটা ফোন নিজের ভাষা মনে রাখে। প্রথমবার অ্যাপ খুললে জিজ্ঞেস করবে কোন ভাষা।
+- **প্রোফাইল ছবি:** *সেটিংস → প্রোফাইল ছবি → ছবি দিন*। যে কেউ বউ বা জামাইয়ের ছবি দিতে বা বদলাতে পারবে। ছবি শুধু ওই ফোনেই থাকে।
+- **সহজ হোম:** **এখন কী করবেন?** কার্ডে শুধু পরের কাজটা দেখায়। **হয়ে গেছে** চাপলে কাপড় পরের ধাপে যায়, সাথে একটু উৎসব!
+- **২ ট্যাপে কাপড় যোগ:** কী কাপড় আর কত ময়লা বাছুন। দাম নিজে থেকেই বসে যাবে। বাকি সব *আরও তথ্য*-তে।
+- **ধোপা-বট:** ওয়াশিং মেশিন বন্ধু বউকে উৎসাহ দেয় আর জামাইকে বিল নিয়ে খোঁচা দেয়।
+- **টাকা দেওয়া:** তালিকা থেকে না বেছে সরাসরি বিকাশ, নগদ বা নগদ টাকা চাপুন।
+
+> Some screen names changed: *Dashboard* is now **Home**, *Laundry Activities* is **Washing steps**, *Payments* is **Money**, *Billing* is **Bill**. The sections below still describe how each screen works.
+
+---
+
 ## Contents
 
 1. [First steps](#1-first-steps)

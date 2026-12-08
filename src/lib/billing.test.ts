@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { setCurrentLang, t } from '../i18n';
+import { STATUS_LABEL, categoryLabel } from './constants';
+import { suggestedPrice } from '../components/ItemForm';
 import type { AppData, ClothItem, Payment } from '../types';
 import { computeBill, isBillable, lineTotal, overdueInfo, payState } from './billing';
 import { validateItem, validatePayment } from './validation';
@@ -6,6 +9,10 @@ import { emptyData, migrate } from '../storage/schema';
 import { groupKey, groupPeriods, inRange } from './reports';
 import { whatsappUrl, generateMessage } from './messages';
 import { formatBDT, money } from './format';
+
+// The app defaults to Bangla; most tests check the English text.
+setCurrentLang('en');
+beforeEach(() => setCurrentLang('en'));
 
 function item(name: string, quantity: number, price: number, extra: Partial<ClothItem> = {}): ClothItem {
   return {
@@ -213,5 +220,45 @@ describe('messages', () => {
   it('formats taka', () => {
     expect(formatBDT(1250)).toBe('৳1,250');
     expect(formatBDT(-40)).toBe('-৳40');
+  });
+});
+
+describe('Bangla / English', () => {
+  afterEach(() => setCurrentLang('en'));
+
+  it('picks the text for the current language', () => {
+    expect(t('Clothes', 'কাপড়')).toBe('Clothes');
+    setCurrentLang('bn');
+    expect(t('Clothes', 'কাপড়')).toBe('কাপড়');
+  });
+
+  it('shows taka with Bangla digits in Bangla', () => {
+    setCurrentLang('bn');
+    expect(formatBDT(1250)).toBe('৳১,২৫০');
+    expect(formatBDT(-40)).toBe('-৳৪০');
+  });
+
+  it('translates labels and categories', () => {
+    expect(STATUS_LABEL.delivered).toBe('Delivered');
+    expect(categoryLabel('Saree')).toBe('Saree');
+    setCurrentLang('bn');
+    expect(STATUS_LABEL.delivered).toBe('দেওয়া হয়েছে');
+    expect(categoryLabel('Saree')).toBe('শাড়ি');
+    expect(categoryLabel('Something new')).toBe('Something new');
+  });
+
+  it('writes reminders in Bangla with the real amount', () => {
+    setCurrentLang('bn');
+    const v = { husband: 'রাফি', wife: 'মিতু', total: formatBDT(500), paid: formatBDT(300), balance: formatBDT(200), ready: 3, days: 9 };
+    for (let i = 0; i < 10; i++) expect(generateMessage('wife', 'funny', v)).toContain('৳২০০');
+    expect(generateMessage('husband', 'paid', v)).toContain('মিতু');
+  });
+});
+
+describe('quick add price', () => {
+  it('suggests a price from the category and how dirty it is', () => {
+    expect(suggestedPrice('Shirt', 'slightly_dirty')).toBe(30);
+    expect(suggestedPrice('Shirt', 'very_dirty')).toBe(40);
+    expect(suggestedPrice('Saree', 'normal_dirty')).toBe(85);
   });
 });

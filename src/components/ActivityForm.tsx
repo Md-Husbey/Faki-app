@@ -3,10 +3,11 @@ import type { ClothItem, ItemStatus, WashMethod } from '../types';
 import { METHOD_LABEL, STATUS_DEFAULT_PROGRESS, STATUS_LABEL, STATUS_ORDER, progressLabel } from '../lib/constants';
 import { useData } from '../store/DataContext';
 import { Button, Field, Modal, ProgressBar } from './ui';
+import { num, t } from '../i18n';
 
 export function ActivityForm({ item, onClose }: { item: ClothItem | null; onClose: () => void }) {
   return (
-    <Modal open={!!item} onClose={onClose} title={item ? `Update status: ${item.name}` : ''}>
+    <Modal open={!!item} onClose={onClose} title={item ? t(`Update status: ${item.name}`, `অবস্থা আপডেট: ${item.name}`) : ''}>
       {item && <Body item={item} onDone={onClose} />}
     </Modal>
   );
@@ -41,7 +42,7 @@ function Body({ item, onDone }: { item: ClothItem; onDone: () => void }) {
   return (
     <form onSubmit={submit} className="space-y-5">
       <fieldset>
-        <legend className="label">Status</legend>
+        <legend className="label">{t('Status', 'অবস্থা')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {STATUS_ORDER.map((s, i) => (
             <button
@@ -58,16 +59,16 @@ function Body({ item, onDone }: { item: ClothItem; onDone: () => void }) {
                   status === s ? 'bg-white/25' : 'bg-violet-50 text-violet-500'
                 }`}
               >
-                {i + 1}
+                {num(i + 1)}
               </span>
               {STATUS_LABEL[s]}
-              {s === 'ironing' && <span className="font-normal opacity-70">(optional)</span>}
+              {s === 'ironing' && <span className="font-normal opacity-70">{t('(optional)', '(ঐচ্ছিক)')}</span>}
             </button>
           ))}
         </div>
       </fieldset>
 
-      <Field label={`Cleanliness progress: ${progress}% · ${progressLabel(progress)}`} htmlFor="a-prog">
+      <Field label={t(`Cleanliness progress: ${progress}% · ${progressLabel(progress)}`, `কতটা পরিষ্কার: ${num(progress)}% · ${progressLabel(progress)}`)} htmlFor="a-prog">
         <input
           id="a-prog"
           type="range"
@@ -81,14 +82,14 @@ function Body({ item, onDone }: { item: ClothItem; onDone: () => void }) {
         <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-400">
           {[0, 25, 50, 75, 100].map((p) => (
             <button key={p} type="button" onClick={() => setProgress(p)} className="hover:text-violet-600">
-              {p}%
+              {num(p)}%
             </button>
           ))}
         </div>
         <ProgressBar value={progress} className="mt-2" />
       </Field>
 
-      <Field label="Washing method" htmlFor="a-method">
+      <Field label={t('Washing method', 'ধোয়ার পদ্ধতি')} htmlFor="a-method">
         <select id="a-method" className="input" value={method} onChange={(e) => setMethod(e.target.value as WashMethod)}>
           {(Object.keys(METHOD_LABEL) as WashMethod[]).map((m) => (
             <option key={m} value={m}>
@@ -98,23 +99,23 @@ function Body({ item, onDone }: { item: ClothItem; onDone: () => void }) {
         </select>
       </Field>
 
-      <Field label="Note (optional)" htmlFor="a-note">
+      <Field label={t('Note (optional)', 'নোট (ঐচ্ছিক)')} htmlFor="a-note">
         <input
           id="a-note"
           className="input"
           maxLength={140}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="e.g. Soaked overnight for the stain"
+          placeholder={t('e.g. Soaked overnight for the stain', 'যেমন: দাগের জন্য সারারাত ভিজিয়ে রেখেছি')}
         />
       </Field>
 
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onDone}>
-          Cancel
+          {t('Cancel', 'বাতিল')}
         </Button>
         <Button type="submit" disabled={saving || unchanged}>
-          {saving ? 'Saving…' : 'Save update'}
+          {saving ? t('Saving…', 'সেভ হচ্ছে…') : t('Save update', 'সেভ করুন')}
         </Button>
       </div>
     </form>

@@ -17,8 +17,9 @@ import { computeBill, overdueInfo, type BillSummary, type OverdueInfo } from '..
 import { uid } from '../lib/format';
 import type { DataRepository } from '../storage/repository';
 import { LocalStorageRepository } from '../storage/localStorageRepository';
-import { emptyData, migrate } from '../storage/schema';
+import { DEFAULT_SETTINGS, emptyData, migrate } from '../storage/schema';
 import { useToast } from './ToastContext';
+import { t, useLang } from '../i18n';
 
 export type ItemInput = Pick<
   ClothItem,
@@ -80,6 +81,7 @@ export function DataProvider({
 }) {
   const repo = useMemo(() => repository ?? new LocalStorageRepository(), [repository]);
   const toast = useToast();
+  const { lang } = useLang();
   const [data, setData] = useState<AppData | null>(null);
   const [role, setRoleState] = useState<Role>(() =>
     localStorage.getItem(ROLE_KEY) === 'husband' ? 'husband' : 'wife',
@@ -126,7 +128,7 @@ export function DataProvider({
       } catch (e) {
         dataRef.current = prev;
         setData(prev);
-        toast.error(e instanceof Error ? e.message : 'Could not save. Please try again.');
+        toast.error(e instanceof Error ? e.message : t('Could not save. Please try again.', 'সেভ করা গেল না। আবার চেষ্টা করুন।'));
         return false;
       }
     },
@@ -136,10 +138,23 @@ export function DataProvider({
   const value = useMemo<DataContextValue | null>(() => {
     if (!data) return null;
     const bill = computeBill(data);
+    // The untouched default names ("Wife"/"Husband") follow the language.
+    const s = data.settings;
+    const shown: AppData =
+      s.wifeName === DEFAULT_SETTINGS.wifeName || s.husbandName === DEFAULT_SETTINGS.husbandName
+        ? {
+            ...data,
+            settings: {
+              ...s,
+              wifeName: s.wifeName === DEFAULT_SETTINGS.wifeName ? t('Wife', 'বউ') : s.wifeName,
+              husbandName: s.husbandName === DEFAULT_SETTINGS.husbandName ? t('Husband', 'জামাই') : s.husbandName,
+            },
+          }
+        : data;
     const now = () => new Date().toISOString();
 
     return {
-      data,
+      data: shown,
       bill,
       overdue: overdueInfo(data, bill),
       role,
@@ -158,7 +173,7 @@ export function DataProvider({
             history: [{ id: uid(), at, status: 'added', progress: 0, method: input.method }],
           };
           return { ...d, items: [item, ...d.items] };
-        }, `“${input.name}” added`),
+        }, t(`“${input.name}” added`, `“${input.name}” যোগ হয়েছে`)),
 
       updateItem: (id, input) =>
         commit(
@@ -166,7 +181,7 @@ export function DataProvider({
             ...d,
             items: d.items.map((i) => (i.id === id ? { ...i, ...input, updatedAt: now() } : i)),
           }),
-          `“${input.name}” updated`,
+          t(`“${input.name}” updated`, `“${input.name}” আপডেট হয়েছে`),
         ),
 
       deleteItem: (id) =>
@@ -176,7 +191,7 @@ export function DataProvider({
             items: d.items.filter((i) => i.id !== id),
             reviews: d.reviews.filter((r) => r.itemId !== id),
           }),
-          'Item deleted',
+          t('Item deleted', 'কাপড় মুছে ফেলা হয়েছে'),
         ),
 
       setCancelled: (id, cancelled) =>
@@ -185,7 +200,7 @@ export function DataProvider({
             ...d,
             items: d.items.map((i) => (i.id === id ? { ...i, cancelled, updatedAt: now() } : i)),
           }),
-          cancelled ? 'Item cancelled – it is no longer billed' : 'Item restored',
+          cancelled ? t('Item cancelled – it is no longer billed', 'বাতিল হয়েছে, আর বিল হবে না') : t('Item restored', 'আবার ফিরিয়ে আনা হয়েছে'),
         ),
 
       updateActivity: (id, input) =>
@@ -213,7 +228,7 @@ export function DataProvider({
               };
             }),
           };
-        }, 'Laundry status updated'),
+        }, t('Laundry status updated', 'অবস্থা আপডেট হয়েছে 🫧')),
 
       saveReview: (itemId, input, reviewId) =>
         commit(
@@ -227,11 +242,11 @@ export function DataProvider({
             const review: Review = { ...input, id: uid(), itemId, createdAt: now(), resolved: false };
             return { ...d, reviews: [review, ...d.reviews] };
           },
-          reviewId ? 'Review updated' : 'Thanks! Review submitted ⭐',
+          reviewId ? t('Review updated', 'রিভিউ আপডেট হয়েছে') : t('Thanks! Review submitted ⭐', 'ধন্যবাদ! রিভিউ জমা হয়েছে ⭐'),
         ),
 
       deleteReview: (id) =>
-        commit((d) => ({ ...d, reviews: d.reviews.filter((r) => r.id !== id) }), 'Review deleted'),
+        commit((d) => ({ ...d, reviews: d.reviews.filter((r) => r.id !== id) }), t('Review deleted', 'রিভিউ মুছে ফেলা হয়েছে')),
 
       replyReview: (id, reply, resolved) =>
         commit(
@@ -241,17 +256,17 @@ export function DataProvider({
               r.id === id ? { ...r, wifeReply: reply.trim() || undefined, resolved } : r,
             ),
           }),
-          'Reply saved',
+          t('Reply saved', 'উত্তর সেভ হয়েছে'),
         ),
 
       addAdjustment: (a) =>
         commit(
           (d) => ({ ...d, adjustments: [...d.adjustments, { ...a, id: uid() }] }),
-          a.type === 'charge' ? 'Charge added' : 'Discount added',
+          a.type === 'charge' ? t('Charge added', 'চার্জ যোগ হয়েছে') : t('Discount added', 'ছাড় যোগ হয়েছে'),
         ),
 
       deleteAdjustment: (id) =>
-        commit((d) => ({ ...d, adjustments: d.adjustments.filter((a) => a.id !== id) }), 'Removed'),
+        commit((d) => ({ ...d, adjustments: d.adjustments.filter((a) => a.id !== id) }), t('Removed', 'সরানো হয়েছে')),
 
       savePayment: (input, id) =>
         commit(
@@ -262,51 +277,52 @@ export function DataProvider({
             const p: Payment = { ...input, id: uid(), recordedBy: role, createdAt: now() };
             return { ...d, payments: [p, ...d.payments] };
           },
-          id ? 'Payment updated' : input.status === 'pending' ? 'Payment sent for confirmation' : 'Payment recorded 💰',
+          id ? t('Payment updated', 'পেমেন্ট আপডেট হয়েছে') : input.status === 'pending' ? t('Payment sent for confirmation', 'কনফার্মের জন্য পাঠানো হয়েছে') : t('Payment recorded 💰', 'টাকা জমা হয়েছে 💰'),
         ),
 
       setPaymentStatus: (id, status) =>
         commit(
           (d) => ({ ...d, payments: d.payments.map((p) => (p.id === id ? { ...p, status } : p)) }),
-          status === 'confirmed' ? 'Payment confirmed 💰' : 'Payment status updated',
+          status === 'confirmed' ? t('Payment confirmed 💰', 'টাকা কনফার্ম হয়েছে 💰') : t('Payment status updated', 'পেমেন্টের অবস্থা আপডেট হয়েছে'),
         ),
 
       deletePayment: (id) =>
-        commit((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }), 'Payment deleted'),
+        commit((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }), t('Payment deleted', 'পেমেন্ট মুছে ফেলা হয়েছে')),
 
       addMessage: (text, tone) =>
         commit((d) => {
           const m: Message = { id: uid(), from: role, text: text.trim(), tone, createdAt: now() };
           return { ...d, messages: [...d.messages, m] };
-        }, 'Saved to the message board'),
+        }, t('Saved to the message board', 'মেসেজ বোর্ডে সেভ হয়েছে')),
 
       deleteMessage: (id) =>
-        commit((d) => ({ ...d, messages: d.messages.filter((m) => m.id !== id) }), 'Message deleted'),
+        commit((d) => ({ ...d, messages: d.messages.filter((m) => m.id !== id) }), t('Message deleted', 'মেসেজ মুছে ফেলা হয়েছে')),
 
       updateSettings: (s) =>
-        commit((d) => ({ ...d, settings: { ...d.settings, ...s } }), 'Settings saved'),
+        commit((d) => ({ ...d, settings: { ...d.settings, ...s } }), t('Settings saved', 'সেটিংস সেভ হয়েছে')),
 
       importData: async (raw) => {
         let next: AppData;
         try {
           next = migrate(raw);
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : 'Invalid backup file.');
+          toast.error(e instanceof Error ? e.message : t('Invalid backup file.', 'ব্যাকআপ ফাইলটা ঠিক নেই।'));
           return false;
         }
-        return commit(() => next, 'Backup restored');
+        return commit(() => next, t('Backup restored', 'ব্যাকআপ ফিরিয়ে আনা হয়েছে'));
       },
 
-      loadDemo: () => commit(() => demoData(), 'Demo data loaded'),
+      loadDemo: () => commit(() => demoData(), t('Demo data loaded', 'ডেমো তথ্য লোড হয়েছে')),
 
-      clearAll: () => commit(() => emptyData(), 'All data cleared'),
+      clearAll: () => commit(() => emptyData(), t('All data cleared', 'সব তথ্য মুছে ফেলা হয়েছে')),
     };
-  }, [data, role, setRole, commit, toast]);
+    // lang: default names and messages follow the language.
+  }, [data, role, setRole, commit, toast, lang]);
 
   if (!value) {
     return (
       <div className="grid min-h-screen place-items-center text-violet-500">
-        <span className="animate-pulse font-display text-xl">Loading Laundry Love…</span>
+        <span className="animate-pulse font-display text-xl">{t('Loading Laundry Love…', 'লন্ড্রি লাভ খুলছে…')}</span>
       </div>
     );
   }

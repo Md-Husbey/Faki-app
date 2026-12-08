@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { t as tr } from '../i18n';
 import { CheckCircle2, AlertTriangle, X } from 'lucide-react';
 
 type Kind = 'success' | 'error';
@@ -62,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(t.id)}
               className="rounded-full p-0.5 opacity-60 hover:opacity-100"
-              aria-label="Dismiss"
+              aria-label={tr('Dismiss', 'বন্ধ করুন')}
             >
               <X className="size-4" />
             </button>

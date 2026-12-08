@@ -1,5 +1,6 @@
 import type { ClothItem, Payment } from '../types';
 import { todayISO } from './format';
+import { dateLocale, t } from '../i18n';
 
 export type Grouping = 'day' | 'week' | 'month';
 export type Preset = 'today' | 'week' | 'month' | 'all' | 'custom';
@@ -28,11 +29,11 @@ function parse(day: string): Date {
 /** Group key and readable label for a YYYY-MM-DD date. */
 export function groupKey(day: string, g: Grouping): { key: string; label: string } {
   const d = parse(day);
-  if (g === 'day') return { key: day, label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) };
-  if (g === 'month') return { key: day.slice(0, 7), label: d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) };
+  if (g === 'day') return { key: day, label: d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) };
+  if (g === 'month') return { key: day.slice(0, 7), label: d.toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric' }) };
   const monday = new Date(d);
   monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return { key: todayISO(monday), label: `Week of ${monday.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` };
+  return { key: todayISO(monday), label: t('Week of ', 'সপ্তাহ: ') + monday.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' }) };
 }
 
 export interface PeriodRow {

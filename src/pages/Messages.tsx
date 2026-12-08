@@ -6,6 +6,7 @@ import { formatBDT, formatDateTime } from '../lib/format';
 import { HUSBAND_TONES, WIFE_TONES, generateMessage, whatsappUrl, type MessageVars } from '../lib/messages';
 import { Button, ConfirmDialog, IconButton, PageHeader } from '../components/ui';
 import type { Message } from '../types';
+import { t } from '../i18n';
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -59,19 +60,19 @@ export default function Messages() {
   }
 
   async function copy() {
-    if (!text.trim()) return toast.error('Generate or type a message first.');
-    if (await copyText(text)) toast.success('Message copied 📋');
-    else toast.error('Could not copy. Please select the text and copy it manually.');
+    if (!text.trim()) return toast.error(t('Generate or type a message first.', 'আগে একটা মেসেজ বানান বা লিখুন।'));
+    if (await copyText(text)) toast.success(t('Message copied 📋', 'মেসেজ কপি হয়েছে 📋'));
+    else toast.error(t('Could not copy. Please select the text and copy it manually.', 'কপি করা গেল না। লেখাটা সিলেক্ট করে নিজে কপি করুন।'));
   }
 
   function share() {
-    if (!text.trim()) return toast.error('Generate or type a message first.');
+    if (!text.trim()) return toast.error(t('Generate or type a message first.', 'আগে একটা মেসেজ বানান বা লিখুন।'));
     const phone = isWife ? data.settings.husbandPhone : '';
     window.open(whatsappUrl(text, phone), '_blank', 'noopener,noreferrer');
   }
 
   async function save() {
-    if (!text.trim()) return toast.error('Generate or type a message first.');
+    if (!text.trim()) return toast.error(t('Generate or type a message first.', 'আগে একটা মেসেজ বানান বা লিখুন।'));
     if (await addMessage(text, tone)) {
       setText('');
       setTimeout(() => boardEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
@@ -81,41 +82,44 @@ export default function Messages() {
   return (
     <>
       <PageHeader
-        title="Messages"
+        title={t('Messages', 'মেসেজ')}
         emoji="💌"
         subtitle={
           isWife
-            ? `Create a sweet or funny reminder for ${data.settings.husbandName}. It always uses the latest bill.`
-            : `Reply to ${data.settings.wifeName} about the laundry bill.`
+            ? t(
+                `Create a sweet or funny reminder for ${data.settings.husbandName}. It always uses the latest bill.`,
+                `${data.settings.husbandName}-এর জন্য মিষ্টি বা মজার রিমাইন্ডার বানান। সবসময় নতুন বিল দিয়েই বানায়।`,
+              )
+            : t(`Reply to ${data.settings.wifeName} about the laundry bill.`, `লন্ড্রির বিল নিয়ে ${data.settings.wifeName}-কে উত্তর দিন।`)
         }
       />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="card">
-          <h2 className="mb-1 text-lg font-semibold">Message generator</h2>
+          <h2 className="mb-1 text-lg font-semibold">{t('Message maker', 'মেসেজ বানান')}</h2>
           <p className="mb-4 text-xs text-slate-500">
-            Current bill {vars.total} · paid {vars.paid} · <b className="text-pink-600">due {vars.balance}</b>
+            {t('Current bill', 'এখনকার বিল')} {vars.total} · {t('paid', 'দেওয়া')} {vars.paid} · <b className="text-pink-600">{t('due', 'বাকি')} {vars.balance}</b>
           </p>
-          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Message style">
-            {tones.map((t) => (
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('Message style', 'মেসেজের ধরন')}>
+            {tones.map((o) => (
               <button
-                key={t.value}
+                key={o.value}
                 type="button"
-                aria-pressed={tone === t.value}
-                onClick={() => setTone(t.value)}
+                aria-pressed={tone === o.value}
+                onClick={() => setTone(o.value)}
                 className={`rounded-2xl px-3 py-1.5 text-sm font-bold ring-1 transition ${
-                  tone === t.value ? 'bg-violet-500 text-white ring-violet-500' : 'bg-white text-slate-600 ring-violet-100 hover:bg-violet-50'
+                  tone === o.value ? 'bg-violet-500 text-white ring-violet-500' : 'bg-white text-slate-600 ring-violet-100 hover:bg-violet-50'
                 }`}
               >
-                {t.label}
+                {o.label}
               </button>
             ))}
           </div>
           <Button onClick={generate} className="mb-3 w-full">
-            <Sparkles className="size-4" /> Generate message
+            <Sparkles className="size-4" /> {t('Make a message', 'মেসেজ বানান')}
           </Button>
           <label htmlFor="msg-text" className="label">
-            Message (you can edit it)
+            {t('Message (you can edit it)', 'মেসেজ (বদলাতে পারবেন)')}
           </label>
           <textarea
             id="msg-text"
@@ -124,29 +128,34 @@ export default function Messages() {
             className="input resize-none text-base"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Press “Generate message” or write your own…"
+            placeholder={t('Press “Make a message” or write your own…', '“মেসেজ বানান” চাপুন বা নিজে লিখুন…')}
           />
           <div className="mt-3 grid grid-cols-3 gap-2">
             <Button variant="secondary" onClick={copy} disabled={!text.trim()}>
-              <Copy className="size-4" /> Copy
+              <Copy className="size-4" /> {t('Copy', 'কপি')}
             </Button>
             <Button variant="success" onClick={share} disabled={!text.trim()}>
               <MessageCircle className="size-4" /> WhatsApp
             </Button>
             <Button variant="secondary" onClick={save} disabled={!text.trim()}>
-              <Save className="size-4" /> Save
+              <Save className="size-4" /> {t('Save', 'সেভ')}
             </Button>
           </div>
           <p className="mt-3 text-xs text-slate-400">
-            Nothing is sent automatically. WhatsApp opens with the message ready, and you press Send yourself.
-            {isWife && !data.settings.husbandPhone && ' Add the husband’s number in Settings to open his chat directly.'}
+            {t(
+              'Nothing is sent automatically. WhatsApp opens with the message ready, and you press Send yourself.',
+              'নিজে থেকে কিছু পাঠানো হয় না। হোয়াটসঅ্যাপ মেসেজ সহ খুলবে, পাঠান আপনি নিজে চাপবেন।',
+            )}
+            {isWife &&
+              !data.settings.husbandPhone &&
+              t(' Add the husband’s number in Settings to open his chat directly.', ' সেটিংসে জামাইয়ের নম্বর দিলে সরাসরি তার চ্যাট খুলবে।')}
           </p>
         </section>
 
         <section className="card flex flex-col">
-          <h2 className="mb-3 text-lg font-semibold">Our message board</h2>
+          <h2 className="mb-3 text-lg font-semibold">{t('Our message board', 'আমাদের মেসেজ বোর্ড')}</h2>
           {sorted.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-400">No messages yet. Saved messages from both of you appear here.</p>
+            <p className="py-10 text-center text-sm text-slate-500">{t('No messages yet. Saved messages from both of you appear here.', 'এখনো কোনো মেসেজ নেই। দুজনের সেভ করা মেসেজ এখানে দেখাবে।')}</p>
           ) : (
             <ul className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
               {sorted.map((m) => {
@@ -163,7 +172,7 @@ export default function Messages() {
                       </div>
                       <p className="whitespace-pre-wrap">{m.text}</p>
                       {mine && (
-                        <IconButton label="Delete message" tone="danger" onClick={() => setDeleting(m)} className="absolute -top-2 -right-2 !size-7 bg-white shadow">
+                        <IconButton label={t('Delete message', 'মেসেজ মুছুন')} tone="danger" onClick={() => setDeleting(m)} className="absolute -top-2 -right-2 !size-7 bg-white shadow">
                           <Trash2 className="size-3.5" />
                         </IconButton>
                       )}
@@ -179,8 +188,8 @@ export default function Messages() {
 
       <ConfirmDialog
         open={!!deleting}
-        title="Delete this message?"
-        message="It will be removed from the message board."
+        title={t('Delete this message?', 'মেসেজ মুছে ফেলবেন?')}
+        message={t('It will be removed from the message board.', 'মেসেজ বোর্ড থেকে মুছে যাবে।')}
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
           if (deleting) await deleteMessage(deleting.id);

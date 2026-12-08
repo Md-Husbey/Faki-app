@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react';
 import { Download, Printer, Search } from 'lucide-react';
 import { useData } from '../store/DataContext';
 import type { WashMethod } from '../types';
-import { METHOD_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from '../lib/constants';
+import { METHOD_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL, categoryLabel } from '../lib/constants';
 import { isBillable, lineTotal } from '../lib/billing';
 import { formatBDT, formatDate, money, todayISO } from '../lib/format';
 import { downloadCSV, groupPeriods, inRange, presetRange, type Grouping, type Preset } from '../lib/reports';
 import { Badge, Button, EmptyState, PageHeader, Segmented, Stars } from '../components/ui';
 import { ColumnChart, HBarChart } from '../components/Charts';
 import { StatusBadge } from '../components/ItemBits';
+import { num, t } from '../i18n';
 
 export default function Reports() {
   const { data, bill } = useData();
@@ -28,7 +29,7 @@ export default function Reports() {
     () =>
       data.items
         .filter((i) => inRange(i.createdAt, range.from, range.to))
-        .filter((i) => !q || `${i.name} ${i.category}`.toLowerCase().includes(q))
+        .filter((i) => !q || `${i.name} ${i.category} ${categoryLabel(i.category)}`.toLowerCase().includes(q))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [data.items, range, q],
   );
@@ -50,18 +51,18 @@ export default function Reports() {
   const topCategories = [...byCategory.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
-    .map(([label, value]) => ({ label, value, display: `${value} pcs` }));
+    .map(([label, value]) => ({ label: categoryLabel(label), value, display: t(`${value} pcs`, `${num(value)} পিস`) }));
 
   const methods = (Object.keys(METHOD_LABEL) as WashMethod[]).map((m) => {
     const v = items.filter((i) => !i.cancelled && i.method === m).reduce((s, i) => s + i.quantity, 0);
-    return { label: METHOD_LABEL[m], value: v, display: `${v} pcs` };
+    return { label: METHOD_LABEL[m], value: v, display: t(`${v} pcs`, `${num(v)} পিস`) };
   });
 
-  const ratingDist = [5, 4, 3, 2, 1].map((n) => ({ label: `${n} star${n > 1 ? 's' : ''}`, value: reviews.filter((r) => r.rating === n).length }));
+  const ratingDist = [5, 4, 3, 2, 1].map((n) => ({ label: t(`${n} star${n > 1 ? 's' : ''}`, `${num(n)} তারা`), value: reviews.filter((r) => r.rating === n).length }));
   const avgRating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
   const avgClean = reviews.length ? Math.round(reviews.reduce((s, r) => s + r.cleanliness, 0) / reviews.length) : 0;
 
-  const chartData = [...periods].reverse().slice(-12).map((p) => ({ label: p.label.replace('Week of ', ''), value: p.charges, display: formatBDT(p.charges) }));
+  const chartData = [...periods].reverse().slice(-12).map((p) => ({ label: p.label.replace(t('Week of ', 'সপ্তাহ: '), ''), value: p.charges, display: formatBDT(p.charges) }));
 
   function exportItems() {
     downloadCSV(`laundry-bills-${todayISO()}.csv`, [
@@ -88,24 +89,27 @@ export default function Reports() {
     ]);
   }
 
-  const rangeText = range.from || range.to ? `${range.from ? formatDate(range.from) : 'start'} – ${range.to ? formatDate(range.to) : 'today'}` : 'All time';
+  const rangeText =
+    range.from || range.to
+      ? `${range.from ? formatDate(range.from) : t('start', 'শুরু')} – ${range.to ? formatDate(range.to) : t('today', 'আজ')}`
+      : t('All time', 'সব সময়');
 
   return (
     <>
       <PageHeader
-        title="Reports"
+        title={t('Reports', 'রিপোর্ট')}
         emoji="📊"
-        subtitle={`Laundry and payment history · ${rangeText}`}
+        subtitle={`${t('Laundry and payment history', 'লন্ড্রি আর টাকার ইতিহাস')} · ${rangeText}`}
         actions={
           <>
             <Button variant="secondary" onClick={exportItems} disabled={!items.length}>
-              <Download className="size-4" /> Clothes CSV
+              <Download className="size-4" /> {t('Clothes CSV', 'কাপড়ের CSV')}
             </Button>
             <Button variant="secondary" onClick={exportPayments} disabled={!payments.length}>
-              <Download className="size-4" /> Payments CSV
+              <Download className="size-4" /> {t('Payments CSV', 'পেমেন্টের CSV')}
             </Button>
             <Button variant="secondary" onClick={() => window.print()}>
-              <Printer className="size-4" /> Print
+              <Printer className="size-4" /> {t('Print', 'প্রিন্ট')}
             </Button>
           </>
         }
@@ -114,19 +118,19 @@ export default function Reports() {
       {/* Filters in one row above the charts */}
       <div className="card no-print mb-5 flex flex-wrap items-end gap-3 !p-4">
         <Segmented
-          label="Date range"
+          label={t('Date range', 'সময়')}
           value={preset}
           onChange={choosePreset}
           options={[
-            { value: 'today', label: 'Today' },
-            { value: 'week', label: 'This week' },
-            { value: 'month', label: 'This month' },
-            { value: 'all', label: 'All time' },
-            { value: 'custom', label: 'Custom' },
+            { value: 'today', label: t('Today', 'আজ') },
+            { value: 'week', label: t('This week', 'এই সপ্তাহ') },
+            { value: 'month', label: t('This month', 'এই মাস') },
+            { value: 'all', label: t('All time', 'সব সময়') },
+            { value: 'custom', label: t('Custom', 'নিজে বাছুন') },
           ]}
         />
         <label className="text-xs font-bold text-slate-500">
-          From
+          {t('From', 'থেকে')}
           <input
             type="date"
             className="input mt-1 !py-1.5"
@@ -139,7 +143,7 @@ export default function Reports() {
           />
         </label>
         <label className="text-xs font-bold text-slate-500">
-          To
+          {t('To', 'পর্যন্ত')}
           <input
             type="date"
             className="input mt-1 !py-1.5"
@@ -152,68 +156,68 @@ export default function Reports() {
           />
         </label>
         <label className="relative min-w-48 flex-1">
-          <span className="sr-only">Search</span>
+          <span className="sr-only">{t('Search', 'খুঁজুন')}</span>
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
-          <input className="input !py-1.5 pl-10" placeholder="Search clothes or payments…" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input !py-1.5 pl-10" placeholder={t('Search clothes or payments…', 'কাপড় বা পেমেন্ট খুঁজুন…')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </div>
       {range.from && range.to && range.from > range.to && (
         <p className="mb-4 rounded-2xl bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700" role="alert">
-          “From” date is after “To” date, so nothing can match.
+          {t('“From” date is after “To” date, so nothing can match.', '“থেকে” তারিখটা “পর্যন্ত” তারিখের পরে, তাই কিছু মিলছে না।')}
         </p>
       )}
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
-          ['Clothes washed', `${pieces} pcs`, `${items.filter((i) => !i.cancelled).length} items`],
-          ['Washing charges', formatBDT(charges), 'billable items in range'],
-          ['Payments received', formatBDT(paid), `${confirmed.length} confirmed`],
-          ['Outstanding (now)', formatBDT(Math.max(0, bill.balance)), `of ${formatBDT(bill.grandTotal)} total`],
+          [t('Clothes washed', 'ধোয়া কাপড়'), t(`${pieces} pcs`, `${num(pieces)} পিস`), t(`${items.filter((i) => !i.cancelled).length} items`, `${num(items.filter((i) => !i.cancelled).length)}টা আইটেম`)],
+          [t('Washing charges', 'ধোয়ার চার্জ'), formatBDT(charges), t('billable items in range', 'এই সময়ের বিলযোগ্য কাপড়')],
+          [t('Payments received', 'টাকা পাওয়া গেছে'), formatBDT(paid), t(`${confirmed.length} confirmed`, `${num(confirmed.length)}টা কনফার্ম`)],
+          [t('Still to pay (now)', 'এখন বাকি'), formatBDT(Math.max(0, bill.balance)), t(`of ${formatBDT(bill.grandTotal)} total`, `মোট ${formatBDT(bill.grandTotal)} এর মধ্যে`)],
         ].map(([k, v, sub]) => (
           <div key={k} className="card !p-4">
             <div className="text-xs font-bold text-slate-500">{k}</div>
             <div className="font-display text-xl font-bold tabular-nums">{v}</div>
-            <div className="text-[11px] text-slate-400">{sub}</div>
+            <div className="text-[11px] text-slate-500">{sub}</div>
           </div>
         ))}
       </div>
 
       <section className="card mb-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">Laundry by period</h2>
+          <h2 className="text-lg font-semibold">{t('Laundry by period', 'সময় অনুযায়ী লন্ড্রি')}</h2>
           <Segmented
-            label="Group by"
+            label={t('Group by', 'ভাগ করুন')}
             value={grouping}
             onChange={setGrouping}
             options={[
-              { value: 'day', label: 'Daily' },
-              { value: 'week', label: 'Weekly' },
-              { value: 'month', label: 'Monthly' },
+              { value: 'day', label: t('Daily', 'দৈনিক') },
+              { value: 'week', label: t('Weekly', 'সাপ্তাহিক') },
+              { value: 'month', label: t('Monthly', 'মাসিক') },
             ]}
           />
         </div>
         {periods.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400">No laundry or payments in this range.</p>
+          <p className="py-6 text-center text-sm text-slate-500">{t('No laundry or payments in this range.', 'এই সময়ে কোনো লন্ড্রি বা পেমেন্ট নেই।')}</p>
         ) : (
           <>
             <ColumnChart data={chartData} />
             <div className="mt-5 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-violet-50 text-left text-xs font-bold text-slate-500 uppercase">
-                    <th className="py-2 pr-3">Period</th>
-                    <th className="px-3 py-2 text-right">Items</th>
-                    <th className="px-3 py-2 text-right">Pieces</th>
-                    <th className="px-3 py-2 text-right">Charges</th>
-                    <th className="py-2 pl-3 text-right">Paid</th>
+                  <tr className="border-b border-violet-50 text-left text-xs font-bold text-slate-500">
+                    <th className="py-2 pr-3">{t('Period', 'সময়')}</th>
+                    <th className="px-3 py-2 text-right">{t('Items', 'আইটেম')}</th>
+                    <th className="px-3 py-2 text-right">{t('Pieces', 'পিস')}</th>
+                    <th className="px-3 py-2 text-right">{t('Charges', 'চার্জ')}</th>
+                    <th className="py-2 pl-3 text-right">{t('Paid', 'দেওয়া')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-violet-50 tabular-nums">
                   {periods.map((p) => (
                     <tr key={p.key}>
                       <td className="py-2 pr-3 font-semibold">{p.label}</td>
-                      <td className="px-3 py-2 text-right">{p.items}</td>
-                      <td className="px-3 py-2 text-right">{p.pieces}</td>
+                      <td className="px-3 py-2 text-right">{num(p.items)}</td>
+                      <td className="px-3 py-2 text-right">{num(p.pieces)}</td>
                       <td className="px-3 py-2 text-right">{formatBDT(p.charges)}</td>
                       <td className="py-2 pl-3 text-right text-emerald-600">{formatBDT(p.payments)}</td>
                     </tr>
@@ -221,9 +225,9 @@ export default function Reports() {
                 </tbody>
                 <tfoot>
                   <tr className="border-t-2 border-violet-100 font-bold tabular-nums">
-                    <td className="py-2 pr-3">Total</td>
-                    <td className="px-3 py-2 text-right">{periods.reduce((s, p) => s + p.items, 0)}</td>
-                    <td className="px-3 py-2 text-right">{periods.reduce((s, p) => s + p.pieces, 0)}</td>
+                    <td className="py-2 pr-3">{t('Total', 'মোট')}</td>
+                    <td className="px-3 py-2 text-right">{num(periods.reduce((s, p) => s + p.items, 0))}</td>
+                    <td className="px-3 py-2 text-right">{num(periods.reduce((s, p) => s + p.pieces, 0))}</td>
                     <td className="px-3 py-2 text-right">{formatBDT(charges)}</td>
                     <td className="py-2 pl-3 text-right text-emerald-600">{formatBDT(paid)}</td>
                   </tr>
@@ -236,45 +240,45 @@ export default function Reports() {
 
       <div className="mb-5 grid gap-5 lg:grid-cols-3">
         <section className="card">
-          <h2 className="mb-4 text-lg font-semibold">Most washed clothes</h2>
+          <h2 className="mb-4 text-lg font-semibold">{t('Most washed clothes', 'সবচেয়ে বেশি ধোয়া কাপড়')}</h2>
           <HBarChart data={topCategories} />
         </section>
         <section className="card">
-          <h2 className="mb-4 text-lg font-semibold">Washing methods</h2>
+          <h2 className="mb-4 text-lg font-semibold">{t('Washing methods', 'ধোয়ার পদ্ধতি')}</h2>
           <HBarChart data={methods} />
         </section>
         <section className="card">
-          <h2 className="mb-1 text-lg font-semibold">Cleanliness ratings</h2>
+          <h2 className="mb-1 text-lg font-semibold">{t('Cleanliness ratings', 'পরিষ্কারের রেটিং')}</h2>
           <div className="mb-4 flex items-center gap-2 text-sm text-slate-500">
             {reviews.length ? (
               <>
-                <Stars value={avgRating} /> <b className="text-slate-700">{avgRating.toFixed(1)}</b> · {avgClean}% clean · {reviews.length} reviews
+                <Stars value={avgRating} /> <b className="text-slate-700">{num(avgRating.toFixed(1))}</b> · {t(`${avgClean}% clean · ${reviews.length} reviews`, `${num(avgClean)}% পরিষ্কার · ${num(reviews.length)}টা রিভিউ`)}
               </>
             ) : (
-              'No reviews in this range'
+              t('No reviews in this range', 'এই সময়ে কোনো রিভিউ নেই')
             )}
           </div>
-          <HBarChart data={ratingDist} empty="No ratings yet" />
+          <HBarChart data={ratingDist} empty={t('No ratings yet', 'এখনো কোনো রেটিং নেই')} />
         </section>
       </div>
 
       <section className="card overflow-hidden !p-0">
-        <h2 className="px-5 pt-5 text-lg font-semibold">Clothes history</h2>
+        <h2 className="px-5 pt-5 text-lg font-semibold">{t('Clothes history', 'কাপড়ের ইতিহাস')}</h2>
         {items.length === 0 ? (
           <div className="p-5">
-            <EmptyState emoji="📭" title="No clothes in this range" text="Try another date range or clear the search." />
+            <EmptyState emoji="📭" title={t('No clothes in this range', 'এই সময়ে কোনো কাপড় নেই')} text={t('Try another date range or clear the search.', 'অন্য সময় বাছুন বা খোঁজা মুছে দিন।')} />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="mt-3 w-full text-sm">
               <thead>
-                <tr className="border-y border-violet-50 bg-violet-50/50 text-left text-xs font-bold text-slate-500 uppercase">
-                  <th className="px-5 py-2.5">Date</th>
-                  <th className="px-3 py-2.5">Item</th>
-                  <th className="px-3 py-2.5 text-right">Qty</th>
-                  <th className="px-3 py-2.5 text-right">Total</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-5 py-2.5">Rating</th>
+                <tr className="border-y border-violet-50 bg-violet-50/50 text-left text-xs font-bold text-slate-500">
+                  <th className="px-5 py-2.5">{t('Date', 'তারিখ')}</th>
+                  <th className="px-3 py-2.5">{t('Item', 'কাপড়')}</th>
+                  <th className="px-3 py-2.5 text-right">{t('Qty', 'সংখ্যা')}</th>
+                  <th className="px-3 py-2.5 text-right">{t('Total', 'মোট')}</th>
+                  <th className="px-3 py-2.5">{t('Status', 'অবস্থা')}</th>
+                  <th className="px-5 py-2.5">{t('Rating', 'রেটিং')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-violet-50">
@@ -285,9 +289,9 @@ export default function Reports() {
                       <td className="px-5 py-2.5 whitespace-nowrap text-slate-500">{formatDate(i.createdAt)}</td>
                       <td className="px-3 py-2.5">
                         <div className="font-bold">{i.name}</div>
-                        <div className="text-xs text-slate-400">{i.category} · {METHOD_LABEL[i.method]}</div>
+                        <div className="text-xs text-slate-500">{categoryLabel(i.category)} · {METHOD_LABEL[i.method]}</div>
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums">{i.quantity}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">{num(i.quantity)}</td>
                       <td className={`px-3 py-2.5 text-right tabular-nums ${isBillable(i, rule) ? 'font-bold' : 'text-slate-400 line-through'}`}>
                         {formatBDT(lineTotal(i))}
                       </td>

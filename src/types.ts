@@ -124,6 +124,8 @@ export interface Settings {
   husbandPhone: string; // for WhatsApp share (optional)
   billingRule: BillingRule;
   dueDays: number; // balance unpaid for longer than this is overdue
+  wifePhoto?: string; // profile photo (compressed data URL), optional
+  husbandPhoto?: string;
 }
 
 export interface AppData {

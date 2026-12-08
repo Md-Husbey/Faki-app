@@ -1,3 +1,5 @@
+import { dateLocale, num } from '../i18n';
+
 /** Round to paisa to avoid floating point drift (0.1 + 0.2 problems). */
 export function money(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -8,7 +10,7 @@ const taka = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 /** ৳1,250 or -৳40 */
 export function formatBDT(n: number): string {
   const v = money(n);
-  return `${v < 0 ? '-' : ''}৳${taka.format(Math.abs(v))}`;
+  return num(`${v < 0 ? '-' : ''}৳${taka.format(Math.abs(v))}`);
 }
 
 export function uid(): string {
@@ -33,13 +35,13 @@ export function formatDate(iso: string): string {
   if (!iso) return '—';
   const d = new Date(iso.length === 10 ? `${iso}T00:00:00` : iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-GB', {
+  return d.toLocaleString(dateLocale(), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

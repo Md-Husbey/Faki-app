@@ -11,10 +11,15 @@ import Messages from './pages/Messages';
 import Reports from './pages/Reports';
 import SettingsPage from './pages/Settings';
 import Help from './pages/Help';
+import { t, useLang } from './i18n';
+import { WelcomeLanguage } from './components/LanguagePicker';
 
 export default function App() {
+  const { lang, firstVisit } = useLang();
+  if (firstVisit) return <WelcomeLanguage />;
+  // Keyed on the language so every screen redraws in the new language at once.
   return (
-    <Layout>
+    <Layout key={lang}>
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/clothes" element={<Clothes />} />
@@ -31,11 +36,11 @@ export default function App() {
           element={
             <EmptyState
               emoji="🧦"
-              title="This page got lost in the laundry"
-              text="Like a missing sock, we could not find it."
+              title={t('This page got lost in the laundry', 'পেজটা লন্ড্রিতে হারিয়ে গেছে')}
+              text={t('Like a missing sock, we could not find it.', 'হারানো মোজার মতো, খুঁজে পাওয়া গেল না।')}
               action={
                 <Link to="/" className="font-bold text-violet-600 underline">
-                  Back to dashboard
+                  {t('Back to home', 'হোমে ফিরে যান')}
                 </Link>
               }
             />

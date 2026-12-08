@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { num, t } from '../i18n';
 import { Link } from 'react-router-dom';
 import { Star, X } from 'lucide-react';
 
@@ -217,7 +218,7 @@ export function Modal({
           <h2 id={titleId} className="text-lg font-semibold text-slate-800">
             {title}
           </h2>
-          <IconButton label="Close" onClick={onClose} data-close>
+          <IconButton label={t('Close', 'বন্ধ করুন')} onClick={onClose} data-close>
             <X className="size-5" />
           </IconButton>
         </div>
@@ -232,7 +233,7 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Delete',
+  confirmLabel,
   tone = 'danger',
   onConfirm,
   onCancel,
@@ -250,10 +251,10 @@ export function ConfirmDialog({
       <div className="text-sm text-slate-600">{message}</div>
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
-          Cancel
+          {t('Cancel', 'বাতিল')}
         </Button>
         <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>
-          {confirmLabel}
+          {confirmLabel ?? t('Delete', 'মুছে ফেলুন')}
         </Button>
       </div>
     </Modal>
@@ -281,7 +282,7 @@ export function ProgressBar({ value, className = '' }: { value: number; classNam
 export function Stars({ value, size = 'sm' }: { value: number; size?: 'sm' | 'lg' }) {
   const cls = size === 'lg' ? 'size-6' : 'size-4';
   return (
-    <span className="inline-flex" aria-label={`${Math.round(value * 10) / 10} out of 5 stars`} role="img">
+    <span className="inline-flex" aria-label={t(`${Math.round(value * 10) / 10} out of 5 stars`, `৫ এর মধ্যে ${num(Math.round(value * 10) / 10)} তারা`)} role="img">
       {[1, 2, 3, 4, 5].map((n) => (
         <Star key={n} className={`${cls} ${n <= value + 0.25 ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
       ))}
@@ -291,14 +292,14 @@ export function Stars({ value, size = 'sm' }: { value: number; size?: 'sm' | 'lg
 
 export function StarInput({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   return (
-    <div className="flex gap-1" role="radiogroup" aria-label="Cleanliness rating">
+    <div className="flex gap-1" role="radiogroup" aria-label={t('Cleanliness rating', 'পরিষ্কারের রেটিং')}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
           role="radio"
           aria-checked={value === n}
-          aria-label={`${n} star${n > 1 ? 's' : ''}`}
+          aria-label={t(`${n} star${n > 1 ? 's' : ''}`, `${num(n)} তারা`)}
           onClick={() => onChange(n)}
           className="rounded-lg p-1 transition hover:scale-110"
         >

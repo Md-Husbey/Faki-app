@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 // Original, friendly SVG cartoons. Nothing insulting: just playful laundry life.
 
 export type Scene = 'happy' | 'pending' | 'receipt' | 'hiding' | 'mountain';
@@ -95,7 +97,7 @@ function Receipt({ x, y, amount }: { x: number; y: number; amount: string }) {
     <g transform={`translate(${x} ${y}) rotate(6)`}>
       <path d="M0 0 H46 V62 l-6 -4 -6 4 -6 -4 -6 4 -6 -4 -6 4 -5 -4 -5 4 Z" fill="#fff" stroke="#c4b5fd" strokeWidth="2" />
       <text x="23" y="14" textAnchor="middle" fontSize="8" fontWeight="800" fill="#7c3aed" fontFamily="Fredoka, sans-serif">
-        BILL
+        {t('BILL', 'বিল')}
       </text>
       <line x1="7" y1="22" x2="39" y2="22" stroke="#e9d5ff" strokeWidth="2" />
       <line x1="7" y1="29" x2="33" y2="29" stroke="#e9d5ff" strokeWidth="2" />
@@ -117,11 +119,11 @@ function Hearts() {
 
 export function Cartoon({ scene, amount, className = '' }: { scene: Scene; amount: string; className?: string }) {
   const title: Record<Scene, string> = {
-    happy: 'Wife and husband smiling together, all bills paid',
-    pending: 'Wife holding up a friendly Payment Pending sign',
-    receipt: 'Wife waiting patiently with the laundry bill',
-    hiding: 'Husband peeking from behind a laundry basket, hiding from the bill',
-    mountain: 'Husband carrying a mountain of clothes while the bill waits',
+    happy: t('Wife and husband smiling together, all bills paid', 'বউ আর জামাই একসাথে হাসছে, সব বিল শোধ'),
+    pending: t('Wife holding up a friendly Payment Pending sign', 'বউ হাসিমুখে "টাকা বাকি" লেখা ধরে আছে'),
+    receipt: t('Wife waiting patiently with the laundry bill', 'বউ লন্ড্রির বিল হাতে অপেক্ষা করছে'),
+    hiding: t('Husband peeking from behind a laundry basket, hiding from the bill', 'জামাই কাপড়ের ঝুড়ির পেছনে লুকিয়ে উঁকি দিচ্ছে'),
+    mountain: t('Husband carrying a mountain of clothes while the bill waits', 'জামাই কাপড়ের পাহাড় বইছে, বিল অপেক্ষা করছে'),
   };
   return (
     <svg viewBox="0 0 240 180" className={className} role="img" aria-label={title[scene]}>
@@ -144,10 +146,10 @@ export function Cartoon({ scene, amount, className = '' }: { scene: Scene; amoun
             <line x1="165" y1="70" x2="165" y2="150" stroke="#a78bfa" strokeWidth="4" strokeLinecap="round" />
             <rect x="122" y="30" width="86" height="44" rx="10" fill="#fff" stroke="#c4b5fd" strokeWidth="3" />
             <text x="165" y="48" textAnchor="middle" fontSize="11" fontWeight="800" fill="#7c3aed" fontFamily="Fredoka, sans-serif">
-              PAYMENT
+              {t('PAYMENT', 'টাকা')}
             </text>
             <text x="165" y="64" textAnchor="middle" fontSize="11" fontWeight="800" fill="#db2777" fontFamily="Fredoka, sans-serif">
-              PENDING ⏳
+              {t('PENDING ⏳', 'বাকি ⏳')}
             </text>
           </g>
           <circle cx="116" cy="112" r="5" fill={SKIN} />
@@ -183,7 +185,7 @@ export function Cartoon({ scene, amount, className = '' }: { scene: Scene; amoun
           <Cloth x={150} y={104} color="#bae6fd" r={20} />
           <Receipt x={22} y={70} amount={amount} />
           <text x="186" y="70" fontSize="20" fontWeight="800" fill="#a78bfa" fontFamily="Fredoka, sans-serif">
-            shh…
+            {t('shh…', 'চুপ…')}
           </text>
         </>
       )}

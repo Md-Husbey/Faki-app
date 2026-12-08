@@ -1,4 +1,5 @@
 import type { AppData, Settings } from '../types';
+import { t } from '../i18n';
 
 export const SCHEMA_VERSION = 1;
 
@@ -31,17 +32,17 @@ function isObj(v: unknown): v is Record<string, unknown> {
  * it up to the current schema. Throws a readable Error if it is not our data.
  */
 export function migrate(input: unknown): AppData {
-  if (!isObj(input)) throw new Error('This file is not a Laundry Love backup.');
+  if (!isObj(input)) throw new Error(t('This file is not a Laundry Love backup.', 'এটা লন্ড্রি লাভের ব্যাকআপ ফাইল না।'));
   const arrays = ['items', 'reviews', 'adjustments', 'payments', 'messages'] as const;
   for (const k of arrays) {
     if (input[k] !== undefined && !Array.isArray(input[k])) {
-      throw new Error(`Backup is damaged: "${k}" should be a list.`);
+      throw new Error(t(`Backup is damaged: "${k}" should be a list.`, `ব্যাকআপ ফাইলটা নষ্ট: "${k}" ঠিক নেই।`));
     }
   }
-  if (!Array.isArray(input.items)) throw new Error('This file is not a Laundry Love backup.');
+  if (!Array.isArray(input.items)) throw new Error(t('This file is not a Laundry Love backup.', 'এটা লন্ড্রি লাভের ব্যাকআপ ফাইল না।'));
   const version = typeof input.version === 'number' ? input.version : 0;
   if (version > SCHEMA_VERSION) {
-    throw new Error('This backup was made by a newer version of the app.');
+    throw new Error(t('This backup was made by a newer version of the app.', 'এই ব্যাকআপ অ্যাপের নতুন ভার্সনে বানানো।'));
   }
   const base = emptyData();
   return {
