@@ -1,0 +1,15 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Personal data backups and exports (keep them out of the public repo)
+laundry-backup-*.json
+laundry-bills-*.csv
+laundry-payments-*.csv
+
+# Never commit secrets
+.env
+*.pem
