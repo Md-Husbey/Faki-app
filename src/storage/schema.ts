@@ -1,7 +1,7 @@
 import type { AppData, Settings } from '../types';
 import { t } from '../i18n';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULT_SETTINGS: Settings = {
   wifeName: 'Wife',
@@ -19,6 +19,7 @@ export function emptyData(): AppData {
     adjustments: [],
     payments: [],
     messages: [],
+    workDeals: [],
     settings: { ...DEFAULT_SETTINGS },
   };
 }
@@ -33,7 +34,7 @@ function isObj(v: unknown): v is Record<string, unknown> {
  */
 export function migrate(input: unknown): AppData {
   if (!isObj(input)) throw new Error(t('This file is not a Laundry Love backup.', 'এটা লন্ড্রি লাভের ব্যাকআপ ফাইল না।'));
-  const arrays = ['items', 'reviews', 'adjustments', 'payments', 'messages'] as const;
+  const arrays = ['items', 'reviews', 'adjustments', 'payments', 'messages', 'workDeals'] as const;
   for (const k of arrays) {
     if (input[k] !== undefined && !Array.isArray(input[k])) {
       throw new Error(t(`Backup is damaged: "${k}" should be a list.`, `ব্যাকআপ ফাইলটা নষ্ট: "${k}" ঠিক নেই।`));
@@ -56,6 +57,7 @@ export function migrate(input: unknown): AppData {
     adjustments: (input.adjustments as AppData['adjustments']) ?? base.adjustments,
     payments: (input.payments as AppData['payments']) ?? base.payments,
     messages: (input.messages as AppData['messages']) ?? base.messages,
+    workDeals: (input.workDeals as AppData['workDeals']) ?? base.workDeals,
     settings: { ...base.settings, ...(isObj(input.settings) ? (input.settings as Partial<Settings>) : {}) },
   };
 }

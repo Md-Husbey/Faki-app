@@ -209,6 +209,12 @@ export default function Billing() {
                 <dt className="text-slate-500">{t('Total Paid', 'মোট দেওয়া হয়েছে')}</dt>
                 <dd className="font-semibold text-emerald-600 tabular-nums">{formatBDT(bill.totalPaid)}</dd>
               </div>
+              {bill.workPaid > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-slate-500">{t('Paid with work', 'কাজে পরিশোধ')}</dt>
+                  <dd className="font-semibold text-violet-600 tabular-nums">{formatBDT(bill.workPaid)}</dd>
+                </div>
+              )}
               <div className="flex justify-between rounded-2xl bg-pink-50 px-3 py-2 text-base">
                 <dt className="font-bold">{bill.balance < 0 ? t('Advance (credit)', 'আগাম জমা') : t('Still to pay', 'এখনো বাকি')}</dt>
                 <dd className="font-display font-bold text-pink-600 tabular-nums">{formatBDT(Math.abs(bill.balance))}</dd>

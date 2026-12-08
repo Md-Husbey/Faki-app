@@ -1,4 +1,4 @@
-import type { AppData, BillingRule, ClothItem, ItemStatus } from '../types';
+import type { AppData, BillingRule, ClothItem, ItemStatus, WorkDeal } from '../types';
 import { STATUS_ORDER } from './constants';
 import { daysBetween, money } from './format';
 import { bi } from '../i18n';
@@ -16,9 +16,10 @@ export interface BillSummary {
   charges: number;
   discounts: number;
   grandTotal: number;
-  totalPaid: number;
+  totalPaid: number; // confirmed money payments
+  workPaid: number; // value of verified work deals
   pendingPayments: number; // recorded by husband, not yet confirmed
-  balance: number; // grandTotal - totalPaid (negative = advance/credit)
+  balance: number; // grandTotal - totalPaid - workPaid (negative = advance/credit)
   state: PayState;
 }
 
@@ -46,11 +47,18 @@ export function payState(grandTotal: number, totalPaid: number): PayState {
   return 'partial';
 }
 
+/** Pieces in a deal × the rate for the chosen washing method. */
+export function workValue(deal: Pick<WorkDeal, 'tasks' | 'method' | 'rateMachine' | 'rateHand'>): number {
+  return money(deal.tasks.length * (deal.method === 'hand' ? deal.rateHand : deal.rateMachine));
+}
+
 /**
  * Grand Total = sum(item qty × price for billable items) + charges − discounts
- * Balance     = Grand Total − confirmed payments
+ * Balance     = Grand Total − confirmed payments − verified work
  */
-export function computeBill(data: Pick<AppData, 'items' | 'adjustments' | 'payments' | 'settings'>): BillSummary {
+export function computeBill(
+  data: Pick<AppData, 'items' | 'adjustments' | 'payments' | 'settings'> & { workDeals?: WorkDeal[] },
+): BillSummary {
   const lines = data.items
     .filter((i) => isBillable(i, data.settings.billingRule))
     .map((item) => ({ item, total: lineTotal(item) }));
@@ -68,7 +76,10 @@ export function computeBill(data: Pick<AppData, 'items' | 'adjustments' | 'payme
   const pendingPayments = money(
     data.payments.filter((p) => p.status === 'pending').reduce((s, p) => s + p.amount, 0),
   );
-  const balance = money(grandTotal - totalPaid);
+  const workPaid = money(
+    (data.workDeals ?? []).filter((w) => w.status === 'verified').reduce((s, w) => s + workValue(w), 0),
+  );
+  const balance = money(grandTotal - totalPaid - workPaid);
   return {
     lines,
     subtotal,
@@ -76,9 +87,10 @@ export function computeBill(data: Pick<AppData, 'items' | 'adjustments' | 'payme
     discounts,
     grandTotal,
     totalPaid,
+    workPaid,
     pendingPayments,
     balance,
-    state: payState(grandTotal, totalPaid),
+    state: payState(grandTotal, totalPaid + workPaid),
   };
 }
 
@@ -109,7 +121,10 @@ export interface OverdueInfo {
  */
 export function overdueInfo(data: AppData, bill: BillSummary, now: Date = new Date()): OverdueInfo {
   if (bill.balance <= 0) return { overdue: false, days: 0, since: null };
-  const confirmed = data.payments.filter((p) => p.status === 'confirmed').map((p) => p.date);
+  const confirmed = [
+    ...data.payments.filter((p) => p.status === 'confirmed').map((p) => p.date),
+    ...(data.workDeals ?? []).filter((w) => w.verifiedAt).map((w) => w.verifiedAt!.slice(0, 10)),
+  ];
   let since: string | null = null;
   if (confirmed.length) since = confirmed.sort().at(-1)!;
   else if (bill.lines.length) since = bill.lines.map((l) => l.item.createdAt).sort()[0];

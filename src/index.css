@@ -1,8 +1,15 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Nunito', 'Baloo Da 2', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fredoka', 'Baloo Da 2', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Baloo Da 2', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+
+  /* Bou's Laundry palette */
+  --color-ink: #3B2F4A;
+  --color-muted: #6B5B7B;
+  --color-cream: #FFF7ED;
+  --color-bou: #DB2777;
+  --color-bou-dark: #9D174D;
 
   --animate-pop: pop 0.25s ease-out;
   --animate-fade-up: fade-up 0.35s ease-out both;
@@ -32,6 +39,33 @@
     0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
     100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
   }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+  @keyframes char-bob {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    25% { transform: translateY(-4px) rotate(-6deg); }
+    75% { transform: translateY(-4px) rotate(6deg); }
+  }
+  @keyframes char-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+  @keyframes fall {
+    0% { transform: translateY(-30px) rotate(0); opacity: 1; }
+    100% { transform: translateY(110px) rotate(540deg); opacity: 0; }
+  }
+  @keyframes stamp {
+    0% { transform: rotate(-14deg) scale(2); opacity: 0; }
+    100% { transform: rotate(-14deg) scale(1); opacity: 1; }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
   @keyframes wiggle {
     0%, 100% { transform: rotate(-3deg); }
     50% { transform: rotate(3deg); }
@@ -44,12 +78,7 @@
   html[lang='bn'] { font-size: 106.25%; }
   html[lang='bn'] .label { text-transform: none; letter-spacing: 0; }
   body {
-    @apply bg-white text-slate-800 antialiased;
-    background-image:
-      radial-gradient(circle at 0% 0%, rgb(224 242 254 / 0.7), transparent 40%),
-      radial-gradient(circle at 100% 0%, rgb(252 231 243 / 0.7), transparent 35%),
-      radial-gradient(circle at 50% 100%, rgb(237 233 254 / 0.6), transparent 45%);
-    background-attachment: fixed;
+    @apply bg-cream text-ink antialiased;
   }
   h1, h2, h3 { @apply font-display; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-violet-400; }
@@ -57,7 +86,17 @@
 
 @layer components {
   .card {
-    @apply rounded-3xl bg-white/90 p-5 shadow-[0_4px_24px_-8px_rgb(139_92_246/0.18)] ring-1 ring-violet-100 backdrop-blur;
+    @apply rounded-3xl bg-white p-5 shadow-[0_4px_14px_rgb(59_47_74/0.06)];
+  }
+  /* Big pill-shaped choice buttons used across the new screens. */
+  .chip {
+    @apply min-h-11 flex-1 cursor-pointer rounded-2xl border-2 border-violet-100 bg-white px-3 text-sm font-semibold text-ink transition;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-violet-600 bg-violet-50;
+  }
+  .back-btn {
+    @apply grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-ink shadow-[0_4px_12px_rgb(59_47_74/0.08)];
   }
   .input {
     @apply w-full rounded-2xl border border-violet-100 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-violet-300 focus:ring-4 focus:ring-violet-100 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400;

@@ -1,4 +1,6 @@
-# 🧺 Laundry Love – Our Laundry & Payment Tracker
+# 🧺 Bou's Laundry ❤️ – বউ'স লন্ড্রি
+
+*Clean clothes, clear accounts, happy couple!* (formerly Laundry Love)
 
 ### 🌐 Live app: **https://md-husbey.github.io/Faki-app/**
 
@@ -18,6 +20,23 @@ Built with **React + Vite + TypeScript + Tailwind CSS + Lucide icons**. No backe
 ---
 
 ## ✨ Features
+
+### New in the Bou's Laundry design
+
+| Screen | What it does |
+|---|---|
+| **Welcome** | Pick বাংলা / English and "I'm the wife" or "I'm the husband". |
+| **Wife home** | Total due with a progress bar, 4 quick numbers, add clothes / reminder / work offer, fun corner, and recent payments with a one-tap **Confirm**. |
+| **Add clothes** | Catalog tiles with a + button. A sheet asks how dirty, machine or hand, **keep as due or got cash** (cash makes a confirmed payment right away), date, status and a note. |
+| **Washing progress** | Three lanes: waiting → washing → done. A card only moves after the save works. |
+| **Husband home + work deal** | Due split into total / paid in money / paid with work. The wife offers "wash these clothes to pay part of the due"; the husband accepts, asks for a change, pays instead or declines; picks machine or hand (different rates); ticks each piece; the wife verifies. **Only verified work lowers the due.** |
+| **Chat** | Bubbles, emoji reactions, joke templates; the other person's cartoon face reacts. Payments and work deals appear as system lines. |
+| **Accounts book** | Donut of money vs work vs due, chart of accounts per payment method, filterable transactions, CSV download. |
+| **Fun corner** | Wheel of fortune, excuse machine, monthly report, anger meter, stain-buster game, husband level and stickers, daily laundry horoscope and sock challenge. All just for fun — they never change the bill. |
+
+Balance = Grand Total − confirmed payments − verified work.
+
+### Everything else
 
 | Page | What you can do |
 |---|---|

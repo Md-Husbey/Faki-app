@@ -3,10 +3,14 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   BarChart3,
   BookOpen,
+  BookText,
+  Hand,
   Heart,
-  LayoutDashboard,
+  House,
+  ListChecks,
   Menu,
-  MessageCircleHeart,
+  MessageCircle,
+  PartyPopper,
   Receipt,
   Settings,
   Shirt,
@@ -34,13 +38,18 @@ const item = (to: string, icon: LucideIcon, en: string, bn: string, shortEn?: st
 });
 
 export const NAV = [
-  item('/', LayoutDashboard, 'Home', 'হোম'),
-  item('/clothes', Shirt, 'Clothes', 'কাপড়'),
-  item('/activities', WashingMachine, 'Washing steps', 'ধোয়ার খবর', 'Washing', 'ধোয়া'),
+  item('/', House, 'Home', 'হোম'),
+  item('/add', Shirt, 'Add clothes', 'কাপড় যোগ', 'Clothes', 'কাপড়'),
+  item('/wash', WashingMachine, 'Washing progress', 'ধোয়ার অগ্রগতি', 'Wash', 'ধোয়া'),
+  item('/accounts', BookText, 'Accounts book', 'হিসাবের খাতা', 'Accounts', 'হিসাব'),
+  item('/messages', MessageCircle, 'Chat', 'চ্যাট'),
+  item('/work', Hand, 'Work deal', 'কাজের চুক্তি'),
+  item('/fun', PartyPopper, 'Fun corner', 'মজার কোণ'),
+  item('/clothes', ListChecks, 'All clothes', 'সব কাপড়'),
+  item('/activities', WashingMachine, 'Washing steps', 'ধোয়ার খবর'),
   item('/reviews', Star, 'Husband Reviews', 'জামাইয়ের রিভিউ', 'Reviews', 'রিভিউ'),
   item('/billing', Receipt, 'Bill', 'বিল'),
   item('/payments', Wallet, 'Money', 'টাকা-পয়সা', 'Money', 'টাকা'),
-  item('/messages', MessageCircleHeart, 'Messages', 'মেসেজ'),
   item('/reports', BarChart3, 'Reports', 'রিপোর্ট'),
   item('/settings', Settings, 'Settings & photos', 'সেটিংস ও ছবি', 'Settings', 'সেটিংস'),
   item('/help', BookOpen, 'Help', 'সাহায্য'),
@@ -79,12 +88,12 @@ function RoleSwitch() {
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="grid size-10 place-items-center rounded-2xl bg-violet-600 text-white shadow-md">
+      <div className="grid size-10 place-items-center rounded-2xl bg-bou text-white shadow-md">
         <Heart className="size-5 fill-white" />
       </div>
       <div className="leading-tight">
-        <div className="font-display text-lg font-bold text-slate-800">Laundry Love</div>
-        <div className="text-[11px] font-semibold text-slate-400">{t('Our laundry & payment tracker', 'আমাদের লন্ড্রি আর টাকার হিসাব')}</div>
+        <div className="font-display text-lg font-extrabold text-ink">{t("Bou's Laundry", "বউ'স লন্ড্রি")}</div>
+        <div className="text-[11px] font-semibold text-muted">{t('Clean clothes, clear accounts', 'কাপড় পরিষ্কার, হিসাব পরিষ্কার')}</div>
       </div>
     </div>
   );
@@ -98,9 +107,14 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   const toReview = items.filter((i) => i.status === 'delivered' && !i.cancelled && !reviewedIds.has(i.id)).length;
   const openFeedback = reviews.filter((r) => !r.resolved).length;
   const pendingPay = payments.filter((p) => p.status === 'pending').length;
+  const { workDeals } = useData().data;
+  const workWaiting = workDeals.filter((w) =>
+    role === 'wife' ? w.status === 'accepted' || w.status === 'reported' : w.status === 'proposed' || w.status === 'agreed',
+  ).length;
   const badge: Record<string, number> = {
     '/reviews': role === 'husband' ? toReview : openFeedback,
     '/payments': role === 'wife' ? pendingPay : 0,
+    '/work': workWaiting,
   };
   return (
     <nav className="flex flex-col gap-1">
@@ -113,8 +127,8 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
           className={({ isActive }) =>
             `flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-bold transition ${
               isActive
-                ? 'bg-gradient-to-r from-violet-100 to-pink-50 text-violet-700'
-                : 'text-slate-500 hover:bg-violet-50 hover:text-violet-700'
+                ? 'bg-pink-100 text-bou-dark'
+                : 'text-muted hover:bg-pink-50 hover:text-bou-dark'
             }`
           }
         >
@@ -139,12 +153,12 @@ export function Layout({ children }: { children: ReactNode }) {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  const bottom = [NAV[0], NAV[1], NAV[2], NAV[5]];
+  const bottom = NAV.slice(0, 5);
 
   return (
     <div className="min-h-screen lg:flex">
       {/* Desktop sidebar */}
-      <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 border-r border-violet-100 bg-white/70 p-5 backdrop-blur lg:flex">
+      <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 border-r border-pink-100 bg-white p-5 lg:flex">
         <Brand />
         <div className="overflow-y-auto">
           <NavItems />
@@ -154,7 +168,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <div className="min-w-0 flex-1">
         {/* Top bar */}
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-violet-100 bg-white/80 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-pink-100 bg-cream/90 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
@@ -164,7 +178,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <Menu className="size-5" />
             </button>
-            <span className="font-display text-lg font-bold text-slate-800 max-[520px]:hidden">Laundry Love</span>
+            <span className="font-display text-lg font-extrabold text-ink max-[520px]:hidden">{t("Bou's Laundry", "বউ'স লন্ড্রি")}</span>
           </div>
           <div className="hidden text-sm font-semibold text-slate-500 lg:block">
             {role === 'wife' ? t('Wife mode: manage clothes, prices and payments', 'বউ মোড: কাপড়, দাম আর টাকার হিসাব') : t('Husband mode: review clothes and pay bills', 'জামাই মোড: কাপড় দেখুন, বিল দিন')}
@@ -199,32 +213,26 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Mobile bottom nav */}
+      {/* Mobile bottom nav: the five tabs from the design */}
       <nav
-        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-violet-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
-        aria-label={t('Quick navigation', 'দ্রুত যান')}
+        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 gap-1 border-t border-violet-100 bg-white px-2 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgb(59_47_74/0.06)] lg:hidden"
+        aria-label={t('Main', 'প্রধান মেনু')}
       >
-        {bottom.map(({ to, label, short, icon: Icon }) => (
+        {bottom.map(({ to, short, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold ${isActive ? 'text-violet-600' : 'text-slate-400'}`
+              `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold ${
+                isActive ? 'bg-pink-100 text-bou-dark' : 'text-muted'
+              }`
             }
           >
-            <Icon className="size-5" />
-            <span className="max-w-full truncate px-0.5">{short ?? label}</span>
+            <Icon className="size-6" strokeWidth={2} />
+            <span className="max-w-full truncate px-0.5">{short}</span>
           </NavLink>
         ))}
-        <button
-          type="button"
-          onClick={() => setDrawer(true)}
-          className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold text-slate-400"
-        >
-          <Menu className="size-5" />
-          {t('More', 'আরও')}
-        </button>
       </nav>
     </div>
   );

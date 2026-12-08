@@ -144,6 +144,39 @@ export function demoData(): AppData {
         createdAt: daysAgo(1, 22).toISOString(),
       },
     ],
+    workDeals: [
+      {
+        id: uid(),
+        tasks: [
+          { id: uid(), label: 'Shirt', done: true },
+          { id: uid(), label: 'Towel', done: true },
+        ],
+        method: 'machine',
+        rateMachine: 50,
+        rateHand: 70,
+        deadline: todayISO(daysAgo(6)),
+        note: '',
+        status: 'verified',
+        createdAt: daysAgo(8).toISOString(),
+        updatedAt: daysAgo(7).toISOString(),
+        verifiedAt: daysAgo(7).toISOString(),
+      },
+      {
+        id: uid(),
+        tasks: [
+          { id: uid(), label: 'Bedsheet', done: false },
+          { id: uid(), label: 'Towel', done: false },
+        ],
+        method: 'machine',
+        rateMachine: 50,
+        rateHand: 70,
+        deadline: todayISO(daysAgo(-2)),
+        note: 'You still owe money. Wash 2 clothes and I will knock some off! 😂',
+        status: 'proposed',
+        createdAt: daysAgo(0, 9).toISOString(),
+        updatedAt: daysAgo(0, 9).toISOString(),
+      },
+    ],
     settings: { ...DEFAULT_SETTINGS },
   };
 }

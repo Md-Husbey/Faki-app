@@ -11,9 +11,12 @@ import type {
   Role,
   Settings,
   WashMethod,
+  WorkDeal,
+  WorkStatus,
 } from '../types';
 import { demoData } from '../data/demo';
-import { computeBill, overdueInfo, type BillSummary, type OverdueInfo } from '../lib/billing';
+import { computeBill, lineTotal, overdueInfo, type BillSummary, type OverdueInfo } from '../lib/billing';
+import { STATUS_DEFAULT_PROGRESS } from '../lib/constants';
 import { uid } from '../lib/format';
 import type { DataRepository } from '../storage/repository';
 import { LocalStorageRepository } from '../storage/localStorageRepository';
@@ -33,6 +36,16 @@ export interface ActivityInput {
   note?: string;
 }
 
+/** Extra choices on the quick "add clothes" sheet. */
+export interface AddItemOptions {
+  /** Start the item at this step instead of "added". */
+  status?: ItemStatus;
+  /** Money was received in cash right away: record a confirmed cash payment too. */
+  paidCash?: boolean;
+}
+
+export type WorkDealInput = Pick<WorkDeal, 'tasks' | 'method' | 'rateMachine' | 'rateHand' | 'deadline' | 'note'>;
+
 export type ReviewInput = Pick<Review, 'rating' | 'cleanliness' | 'remainingDirt' | 'comment' | 'photo'>;
 export type PaymentInput = Pick<Payment, 'amount' | 'date' | 'method' | 'reference' | 'note' | 'status'>;
 
@@ -43,7 +56,7 @@ interface DataContextValue {
   role: Role;
   setRole: (r: Role) => void;
   // items
-  addItem: (input: ItemInput) => Promise<boolean>;
+  addItem: (input: ItemInput, opts?: AddItemOptions) => Promise<boolean>;
   updateItem: (id: string, input: ItemInput) => Promise<boolean>;
   deleteItem: (id: string) => Promise<boolean>;
   setCancelled: (id: string, cancelled: boolean) => Promise<boolean>;
@@ -60,7 +73,10 @@ interface DataContextValue {
   setPaymentStatus: (id: string, status: PaymentStatus) => Promise<boolean>;
   deletePayment: (id: string) => Promise<boolean>;
   // messages
-  addMessage: (text: string, tone?: string) => Promise<boolean>;
+  addMessage: (text: string, tone?: string, quiet?: boolean) => Promise<boolean>;
+  // work deals (pay off the due by washing)
+  proposeWork: (input: WorkDealInput) => Promise<boolean>;
+  updateWork: (id: string, change: Partial<Pick<WorkDeal, 'status' | 'method' | 'tasks' | 'reply'>>) => Promise<boolean>;
   deleteMessage: (id: string) => Promise<boolean>;
   // settings & data
   updateSettings: (s: Partial<Settings>) => Promise<boolean>;
@@ -68,6 +84,18 @@ interface DataContextValue {
   loadDemo: () => Promise<boolean>;
   clearAll: () => Promise<boolean>;
 }
+
+const WORK_TOAST: Record<WorkStatus, () => string> = {
+  proposed: () => t('Offer sent', 'প্রস্তাব পাঠানো হয়েছে'),
+  accepted: () => t('Deal accepted', 'কাজ গ্রহণ করা হয়েছে'),
+  agreed: () => t('Terms confirmed, work can start', 'শর্ত নিশ্চিত, কাজ শুরু'),
+  reported: () => t('Work reported as done', 'কাজ শেষ জানানো হয়েছে'),
+  verified: () => t('Work verified, due reduced 🎉', 'কাজ যাচাই হয়েছে, বকেয়া কমেছে 🎉'),
+  declined: () => t('Reply sent', 'উত্তর পাঠানো হয়েছে'),
+  change_requested: () => t('Change request sent', 'পরিবর্তনের অনুরোধ গেছে'),
+  pay_instead: () => t('Okay, pay with money instead', 'ঠিক আছে, টাকা দিয়েই শোধ'),
+  cancelled: () => t('Offer withdrawn', 'প্রস্তাব তুলে নেওয়া হয়েছে'),
+};
 
 const DataContext = createContext<DataContextValue | null>(null);
 const ROLE_KEY = 'laundry-love:role';
@@ -160,20 +188,43 @@ export function DataProvider({
       role,
       setRole,
 
-      addItem: (input) =>
+      addItem: (input, opts = {}) =>
         commit((d) => {
           const at = now();
+          const status = opts.status ?? 'added';
+          const progress = STATUS_DEFAULT_PROGRESS[status];
+          const history: ClothItem['history'] = [{ id: uid(), at, status: 'added', progress: 0, method: input.method }];
+          if (status !== 'added') history.push({ id: uid(), at, status, progress, method: input.method });
           const item: ClothItem = {
             ...input,
             id: uid(),
             updatedAt: at,
-            status: 'added',
-            progress: 0,
+            status,
+            progress,
             cancelled: false,
-            history: [{ id: uid(), at, status: 'added', progress: 0, method: input.method }],
+            deliveredAt: status === 'delivered' ? at : undefined,
+            history,
           };
-          return { ...d, items: [item, ...d.items] };
-        }, t(`“${input.name}” added`, `“${input.name}” যোগ হয়েছে`)),
+          const payments = opts.paidCash
+            ? [
+                {
+                  id: uid(),
+                  amount: lineTotal(input),
+                  date: input.createdAt,
+                  method: 'cash' as const,
+                  reference: '',
+                  note: t(`Cash for “${input.name}”`, `“${input.name}”-এর নগদ`),
+                  status: 'confirmed' as const,
+                  recordedBy: role,
+                  createdAt: at,
+                },
+                ...d.payments,
+              ]
+            : d.payments;
+          return { ...d, items: [item, ...d.items], payments };
+        }, opts.paidCash
+          ? t(`“${input.name}” added, paid in cash`, `“${input.name}” যোগ হয়েছে, নগদ পাওয়া গেছে`)
+          : t(`“${input.name}” added`, `“${input.name}” যোগ হয়েছে`)),
 
       updateItem: (id, input) =>
         commit(
@@ -289,11 +340,39 @@ export function DataProvider({
       deletePayment: (id) =>
         commit((d) => ({ ...d, payments: d.payments.filter((p) => p.id !== id) }), t('Payment deleted', 'পেমেন্ট মুছে ফেলা হয়েছে')),
 
-      addMessage: (text, tone) =>
+      addMessage: (text, tone, quiet) =>
         commit((d) => {
           const m: Message = { id: uid(), from: role, text: text.trim(), tone, createdAt: now() };
           return { ...d, messages: [...d.messages, m] };
-        }, t('Saved to the message board', 'মেসেজ বোর্ডে সেভ হয়েছে')),
+        }, quiet ? undefined : t('Message sent', 'মেসেজ পাঠানো হয়েছে')),
+
+      proposeWork: (input) =>
+        commit((d) => {
+          const at = now();
+          const deal: WorkDeal = { ...input, id: uid(), status: 'proposed', createdAt: at, updatedAt: at };
+          // Only one open offer at a time: an older unanswered one is withdrawn.
+          const open: WorkStatus[] = ['proposed', 'accepted'];
+          const rest = d.workDeals.map((w) => (open.includes(w.status) ? { ...w, status: 'cancelled' as const, updatedAt: at } : w));
+          return { ...d, workDeals: [deal, ...rest] };
+        }, t('Work offer sent', 'কাজের প্রস্তাব পাঠানো হয়েছে')),
+
+      updateWork: (id, change) =>
+        commit(
+          (d) => ({
+            ...d,
+            workDeals: d.workDeals.map((w) =>
+              w.id === id
+                ? {
+                    ...w,
+                    ...change,
+                    updatedAt: now(),
+                    verifiedAt: change.status === 'verified' ? now() : change.status ? undefined : w.verifiedAt,
+                  }
+                : w,
+            ),
+          }),
+          change.status ? WORK_TOAST[change.status]() : undefined,
+        ),
 
       deleteMessage: (id) =>
         commit((d) => ({ ...d, messages: d.messages.filter((m) => m.id !== id) }), t('Message deleted', 'মেসেজ মুছে ফেলা হয়েছে')),

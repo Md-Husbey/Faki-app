@@ -128,6 +128,41 @@ export interface Settings {
   husbandPhoto?: string;
 }
 
+/** A "pay off the due by washing clothes" deal between wife and husband. */
+export type WorkStatus =
+  | 'proposed' // wife sent the offer
+  | 'accepted' // husband said yes
+  | 'agreed' // wife confirmed the terms: husband is working
+  | 'reported' // husband says the work is done
+  | 'verified' // wife checked it: value counts as paid
+  | 'declined' // husband said no (jokingly)
+  | 'change_requested' // husband wants different terms
+  | 'pay_instead' // husband will pay money instead
+  | 'cancelled'; // wife withdrew the offer
+
+export type WorkMethod = 'machine' | 'hand';
+
+export interface WorkTask {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface WorkDeal {
+  id: string;
+  tasks: WorkTask[];
+  method: WorkMethod;
+  rateMachine: number; // BDT per piece washed by machine
+  rateHand: number; // BDT per piece washed by hand (worth more)
+  deadline: string; // YYYY-MM-DD
+  note: string; // wife's message with the offer
+  reply?: string; // husband's answer when he declines or asks for a change
+  status: WorkStatus;
+  createdAt: string;
+  updatedAt: string;
+  verifiedAt?: string;
+}
+
 export interface AppData {
   version: number;
   items: ClothItem[];
@@ -135,5 +170,6 @@ export interface AppData {
   adjustments: Adjustment[];
   payments: Payment[];
   messages: Message[];
+  workDeals: WorkDeal[];
   settings: Settings;
 }

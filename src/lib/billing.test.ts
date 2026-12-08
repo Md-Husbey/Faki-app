@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setCurrentLang, t } from '../i18n';
 import { STATUS_LABEL, categoryLabel } from './constants';
 import { suggestedPrice } from '../components/ItemForm';
-import type { AppData, ClothItem, Payment } from '../types';
-import { computeBill, isBillable, lineTotal, overdueInfo, payState } from './billing';
+import type { AppData, ClothItem, Payment, WorkDeal } from '../types';
+import { computeBill, isBillable, lineTotal, overdueInfo, payState, workValue } from './billing';
+import { husbandXP, levelFor, monthStats } from './fun';
 import { validateItem, validatePayment } from './validation';
 import { emptyData, migrate } from '../storage/schema';
 import { groupKey, groupPeriods, inRange } from './reports';
@@ -260,5 +261,74 @@ describe('quick add price', () => {
     expect(suggestedPrice('Shirt', 'slightly_dirty')).toBe(30);
     expect(suggestedPrice('Shirt', 'very_dirty')).toBe(40);
     expect(suggestedPrice('Saree', 'normal_dirty')).toBe(85);
+  });
+});
+
+describe('work deals (pay the due by washing)', () => {
+  const deal = (status: WorkDeal['status'], method: WorkDeal['method'] = 'machine'): WorkDeal => ({
+    id: status + method,
+    tasks: [
+      { id: 'a', label: 'Bedsheet', done: true },
+      { id: 'b', label: 'Towel', done: true },
+    ],
+    method,
+    rateMachine: 50,
+    rateHand: 70,
+    deadline: '2026-12-10',
+    note: '',
+    status,
+    createdAt: '2026-12-08T00:00:00Z',
+    updatedAt: '2026-12-08T00:00:00Z',
+    verifiedAt: status === 'verified' ? '2026-12-09T00:00:00Z' : undefined,
+  });
+
+  it('values a deal by pieces × the rate of the chosen method', () => {
+    expect(workValue(deal('proposed'))).toBe(100);
+    expect(workValue(deal('proposed', 'hand'))).toBe(140);
+  });
+
+  it('only verified work lowers the balance', () => {
+    const d = { ...emptyData(), items: [item('Shirt', 1, 500)], payments: [pay(100)] };
+    for (const s of ['proposed', 'accepted', 'agreed', 'reported', 'declined'] as const) {
+      expect(computeBill({ ...d, workDeals: [deal(s)] }).balance).toBe(400);
+    }
+    const b = computeBill({ ...d, workDeals: [deal('verified', 'hand')] });
+    expect(b).toMatchObject({ totalPaid: 100, workPaid: 140, balance: 260, state: 'partial' });
+  });
+
+  it('counts verified work as the last payment for overdue', () => {
+    const d: AppData = { ...emptyData(), items: [item('Shirt', 1, 500, { createdAt: '2026-11-01' })], workDeals: [deal('verified')] };
+    const info = overdueInfo(d, computeBill(d), new Date('2026-12-12T12:00:00'));
+    expect(info.since).toBe('2026-12-09');
+    expect(info.days).toBe(3);
+  });
+
+  it('old backups without work deals still load', () => {
+    const m = migrate({ version: 1, items: [] });
+    expect(m.workDeals).toEqual([]);
+    expect(m.version).toBe(2);
+  });
+});
+
+describe('fun numbers', () => {
+  it('XP: payments and washing add, excuses take away, never below zero', () => {
+    const base: AppData = { ...emptyData(), payments: [pay(100), pay(50)] };
+    const noLate = { overdue: false, days: 0, since: null };
+    expect(husbandXP(base, noLate)).toBe(100);
+    const excuses = Array.from({ length: 20 }, (_, i) => ({ id: String(i), from: 'husband' as const, text: 'x', tone: 'excuse', createdAt: '2026-12-01' }));
+    expect(husbandXP({ ...base, messages: excuses }, noLate)).toBe(0);
+    expect(levelFor(0).level.n).toBe(1);
+    expect(levelFor(320).level.n).toBe(3);
+    expect(levelFor(5000).next).toBeNull();
+  });
+
+  it('monthly report counts only that month', () => {
+    const d: AppData = {
+      ...emptyData(),
+      items: [item('A', 2, 30, { createdAt: '2026-12-02' }), item('B', 5, 30, { createdAt: '2026-11-20' })],
+      payments: [pay(40, 'confirmed', '2026-12-03'), pay(90, 'confirmed', '2026-11-25')],
+    };
+    const s = monthStats(d, computeBill(d), '2026-12');
+    expect(s).toMatchObject({ pieces: 2, billed: 60, cash: 40, work: 0 });
   });
 });
