@@ -12,7 +12,17 @@
     <title>Laundry Love – Our Laundry & Payment Tracker</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app starts; replaced by React. -->
+      <div style="min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#8b5cf6;text-align:center;padding:24px">
+        <div>
+          <div style="font-size:48px">🧺</div>
+          <p style="font-size:18px;font-weight:700;margin:8px 0">Loading Laundry Love…</p>
+          <noscript><p style="color:#64748b">Please turn on JavaScript to use this app.</p></noscript>
+          <p style="color:#94a3b8;font-size:13px">Stuck here? Refresh the page (Ctrl/Cmd + Shift + R).</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
