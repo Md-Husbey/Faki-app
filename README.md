@@ -1,115 +1,152 @@
-# 🧺 Wife Laundry Manager – বউয়ের কাপড় ধোয়ার হিসাব
+# 🧺 Laundry Love – Our Laundry & Payment Tracker
 
-A funny, romantic laundry money tracker for a husband and wife.
-The wife adds clothes and prices, makes bills, and the husband pays (or makes excuses 😅).
+A friendly laundry and payment tracker for a husband and wife.
 
-একটা মজার অ্যাপ: বউ কাপড় ধোয়ার বিল বানায়, স্বামী টাকা দেয় (অথবা অজুহাত দেয় 😅)।
+- 👩 **Wife**: adds each piece of clothing, sets its washing price, moves it through the washing steps, records payments and sends funny reminders.
+- 👨 **Husband**: follows the washing progress, reviews every delivered item (stars, cleanliness %, comment, photo), and pays the bill.
 
-> This is only a playful joke made with love ❤️. Not a real threat!
-> এটা শুধুই মজা, ভালোবাসা দিয়ে বানানো। কোনো আসল হুমকি নয়!
+Both views share the same data. Switch between them with the **Wife / Husband** toggle at the top.
+
+Built with **React + Vite + TypeScript + Tailwind CSS + Lucide icons**. No backend, no paid services.
 
 ---
 
-## ✨ Features / যা যা আছে
+## ✨ Features
 
-- **Dashboard / ড্যাশবোর্ড**: total bills, total amount, paid, due, clothes washed, pending payments, recent transactions.
-- **Clothes price list / কাপড়ের দাম**: add, edit, delete items (Shirt ৳20, Saree ৳150, …).
-- **Bills / বিল**: many clothes in one bill, quantity × price is calculated automatically, notes, edit, delete.
-- **Payments / পেমেন্ট**: partial or full payments, payment dates, full history. Remaining Due = Total Bill − Total Paid.
-- **Status / অবস্থা**: Paid (পরিশোধিত), Partially Paid (আংশিক), Unpaid (বাকি), Overdue (ওভারডিউ).
-- **Funny wife cartoon / মজার বউ কার্টুন**: 6 original moods (Romantic, Funny, Sad, Warning, Angry, Crying). The mood changes with the due amount and overdue days.
-- **Urgent notice / জরুরি নোটিশ** with the button "আমি টাকা দিয়ে দেব ❤️".
-- **Anger meter / রাগের মিটার** and **Husband's credit score / ক্রেডিট স্কোর**.
-- **Romantic payment button / রোমান্টিক পেমেন্ট**: "বউকে টাকা দিয়ে মন জয় করুন ❤️" pays the oldest bills first.
-- **Certificate / সার্টিফিকেট** after full payment (printable).
-- **Husband's excuses / অজুহাত**: each excuse gets a funny reply and raises the anger meter 😂.
-- **Reports / রিপোর্ট**: daily, monthly, item-wise, unpaid bills, payment history. Filter by date and status. Print and CSV export.
-- **Backup & restore / ব্যাকআপ ও রিস্টোর** (JSON), with undo for the last restore.
-- **Bangla + English** switch, Taka (৳), mobile / tablet / desktop.
+| Page | What you can do |
+|---|---|
+| **Dashboard** | Total clothes, pending, in progress, completed, delivered, earnings, paid, remaining balance. Status chart, last-7-days chart, recent activity, and a cartoon reminder based on the real balance. |
+| **Clothes** | Add, update, cancel, restore or delete each item: photo, name, category, quantity, dirtiness, price (৳), washing method, instructions, date. Search and filter. |
+| **Laundry Activities** | Per-item status: Added → Waiting → Washing → Completed → Drying → Ironing (optional) → Ready → Delivered. Cleanliness progress 0–100%, washing method, notes, and full history timeline. |
+| **Husband Reviews** | Husband reviews each *delivered item*: 1–5 stars, cleanliness %, remaining dirt, comment, photo. Wife can reply, mark as handled, or send the item back for re-washing. |
+| **Billing** | Per-item table (qty × price) with inline editing, extra charges, discounts, grand total, paid, outstanding. Printable. |
+| **Payments** | Cash, Bank, bKash, Nagad, Other. Reference, date, notes. Partial payments. Husband's payments wait for the wife to confirm. Paying more than the balance needs an extra "yes". |
+| **Messages** | Friendly, funny, romantic, gentle and thank-you messages with the real amounts filled in. Copy, Share on WhatsApp, and a shared message board. Nothing is ever sent without your tap. |
+| **Reports** | Today / this week / this month / all time / custom dates, search, daily/weekly/monthly tables, most washed clothes, method stats, ratings. CSV export and print. |
+| **Settings** | Names, husband's WhatsApp number, billing rule, overdue days, backup / restore (JSON), demo data, clear all. |
 
-## 💾 Where is the data saved? / ডাটা কোথায় থাকে?
+### How the money is calculated
 
-All data is saved in **LocalStorage**, inside **this browser on this device only**.
+```
+Item total       = quantity × price
+Subtotal         = sum of item totals for billable items
+Grand Total      = Subtotal + Additional charges − Discounts
+Total Paid       = sum of CONFIRMED payments
+Remaining        = Grand Total − Total Paid
+```
+
+- **Billable items** depend on the rule in Settings: *all active items* (default), *washing completed or later*, or *delivered only*.
+- **Cancelled and deleted items are never charged.**
+- Pending payments (sent by the husband) are shown but are not counted until the wife confirms them.
+- If more is paid than owed, the extra shows as **advance (credit)**.
+- Status: **Unpaid**, **Partially Paid**, **Fully Paid** (or **Paid in Advance**).
+- **Overdue**: money is owed and nothing has been paid for more than *N* days (default 7). The cartoon then changes: wife waiting with the bill, husband hiding behind the basket, then the laundry mountain 😅.
+
+---
+
+## 💾 Where is the data saved?
+
+In **LocalStorage**, in **this browser on this device**.
 
 - It stays after refresh or closing the browser.
-- It does **not** sync automatically to other phones or computers.
-- Clearing browser data/history can erase it.
-- So download a **JSON backup** from **Settings → Backup** sometimes. To use the data on another device, open the app there and **Restore** the backup file.
+- The wife and husband views on the same device share it, and open tabs stay in sync.
+- It does **not** sync to another phone by itself. Use **Settings → Download backup**, then **Restore backup** on the other device.
+- Clearing browser data deletes it, so download a backup now and then.
 
-সব ডাটা শুধু **এই ব্রাউজারে, এই ডিভাইসে** থাকে। অন্য ফোনে নিজে নিজে যাবে না। মাঝে মাঝে **সেটিংস → JSON ব্যাকআপ** ডাউনলোড করে রাখুন, অন্য ডিভাইসে গিয়ে **রিস্টোর** করুন।
+The first time you open the app it loads **demo data** so you can try everything. Clear it in **Settings → Clear all data**.
 
-No server, no login, no paid service, no tracking. Your data is never sent anywhere.
+### Ready for a cloud database later
 
-## ▶️ Run on your computer / কম্পিউটারে চালানো
+The UI never touches LocalStorage directly. All reads and writes go through the `DataRepository` interface in [`src/storage/repository.ts`](src/storage/repository.ts):
 
-**Easiest / সবচেয়ে সহজ:** double-click `index.html`. It opens in your browser. Done!
-
-**In VS Code (optional):** install the **Live Server** extension, right-click `index.html` → **Open with Live Server**.
-
-Or in Terminal:
-
-```bash
-cd ~/Projects/Faki-app
-python3 -m http.server 8000
-# then open http://localhost:8000
+```ts
+interface DataRepository {
+  load(): Promise<AppData | null>;
+  save(data: AppData): Promise<void>;
+  subscribe(onChange: (data: AppData) => void): () => void;
+  clear(): Promise<void>;
+}
 ```
 
-## 🌐 Put it online for free (GitHub Pages) / ফ্রিতে অনলাইনে দেওয়া
+To use Supabase, Firebase or your own API, write a class that implements this interface and pass it in: `<DataProvider repository={new MyCloudRepository()}>` in `src/main.tsx`. The data model is in [`src/types.ts`](src/types.ts).
 
-> GitHub Pages on a free account needs a **public** repository. Anyone with the link can see the **code**, but **not your data** (your data stays in your own browser).
-> ফ্রি GitHub Pages-এর জন্য রিপোজিটরি **Public** হতে হয়। কোড সবাই দেখতে পারবে, কিন্তু আপনার হিসাবের ডাটা না।
+---
 
-### 1. Create the repository (only once) / রিপোজিটরি বানানো
+## ▶️ Run it in VS Code
 
-1. Go to <https://github.com/new> and sign in on GitHub's own page (never share your password with anyone).
-2. Name: `Faki-app` → choose **Public** → **Create repository**.
+You need **Node.js 22 or newer** ([nodejs.org](https://nodejs.org)).
 
-### 2. Upload the files / ফাইল আপলোড
+1. Open the project folder in VS Code (**File → Open Folder…**).
+2. Open the terminal (**View → Terminal**, or <kbd>Ctrl</kbd>+<kbd>`</kbd>).
+3. Install once:
+   ```bash
+   npm install
+   ```
+4. Start the app:
+   ```bash
+   npm run dev
+   ```
+5. Open the link it prints (usually http://localhost:5173). It reloads automatically when you change code.
 
-From Terminal (in VS Code: **Terminal → New Terminal**):
+Other commands:
 
-```bash
-cd ~/Projects/Faki-app
-git add index.html style.css script.js README.md .gitignore
-git commit -m "Add Wife Laundry Manager app"
-git push
-```
-
-### 3. Turn on GitHub Pages / পেজ চালু করা
-
-1. Open your repository on GitHub → **Settings** → **Pages**.
-2. **Source:** Deploy from a branch → **Branch:** `main`, folder `/ (root)` → **Save**.
-3. Wait 1–2 minutes. Your app link will be:
-   `https://<your-github-username>.github.io/Faki-app/`
-
-All paths are relative (`./style.css`, `./script.js`), so it works on GitHub Pages without changes.
-
-## 🔄 Update the app later / পরে আপডেট করা
-
-Edit the files in VS Code, then:
-
-```bash
-cd ~/Projects/Faki-app
-git add .
-git commit -m "Describe what you changed"
-git push
-```
-
-GitHub Pages updates itself in 1–2 minutes. Your saved data in the browser is **not** lost when the app updates.
-অ্যাপ আপডেট করলে ব্রাউজারের হিসাব মুছবে না।
-
-## 📁 Files / ফাইল
-
-| File | What it does |
+| Command | What it does |
 |---|---|
-| `index.html` | Page structure |
-| `style.css` | Design, colours, animations, print layout |
-| `script.js` | All logic: bills, payments, cartoons, reports, backup |
-| `README.md` | This guide |
-| `.gitignore` | Keeps backups/CSV exports and secrets out of Git |
+| `npm test` | Runs the calculation tests (pricing, billing rules, partial payments, overdue, validation, reports) |
+| `npm run build` | Type-checks and builds the production site into `dist/` |
+| `npm run preview` | Serves the built `dist/` folder locally to check the production build |
 
-## 🔒 Security notes
+To open it on your phone during development, run `npm run dev -- --host` and open the "Network" address on a phone connected to the same Wi-Fi.
 
-- No passwords or tokens are stored in the code.
-- Use GitHub's official sign-in (browser or `gh auth login`) only.
-- Backup files contain your personal records; `.gitignore` stops them from being uploaded by mistake.
+---
+
+## 🚀 Deploy for free
+
+### Option A: GitHub Pages (automatic)
+
+The repo includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It tests, builds and publishes on every push to `main`.
+
+1. Push the project to GitHub:
+   ```bash
+   git add .
+   git commit -m "Laundry Love app"
+   git push origin main
+   ```
+2. On GitHub, open the repo → **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Open the **Actions** tab and wait for "Deploy to GitHub Pages" to turn green (about 1 minute).
+5. Your app is live at `https://<your-username>.github.io/<repo-name>/`.
+
+It works from any sub-path because the build uses relative paths (`base: './'`) and hash URLs (`#/clothes`), so no extra server setup is needed.
+
+### Option B: Netlify
+
+1. Sign in at [netlify.com](https://netlify.com) → **Add new site → Import an existing project** → choose your GitHub repo.
+2. Netlify reads [`netlify.toml`](netlify.toml): build command `npm run build`, publish directory `dist`.
+3. Click **Deploy**. Every push to `main` redeploys.
+
+You can also drag and drop the `dist/` folder (after `npm run build`) onto [app.netlify.com/drop](https://app.netlify.com/drop).
+
+> **Privacy note:** the hosted site is public, but the data is not. Each visitor's data stays in their own browser. Backup files (`laundry-backup-*.json`) and CSV exports are in `.gitignore` so they are not committed by accident.
+
+---
+
+## 🗂️ Project structure
+
+```
+src/
+  types.ts                  Data model (items, reviews, payments, messages, settings)
+  main.tsx, App.tsx         Entry point and routes
+  store/DataContext.tsx     App state, all actions, save + rollback on error
+  store/ToastContext.tsx    Success / error notifications
+  storage/                  DataRepository interface, LocalStorage version, schema + backup validation
+  lib/billing.ts            All money calculations (pure functions, unit tested)
+  lib/validation.ts         Form validation rules
+  lib/messages.ts           Message templates and WhatsApp links
+  lib/reports.ts            Date ranges, grouping, CSV export
+  components/               Layout, UI kit, forms, charts, cartoon reminders
+  pages/                    One file per page
+  data/demo.ts              Sample demo data
+```
+
+Made with ❤️ for a happy home. All the jokes are friendly. Please pay your laundry bills 😄

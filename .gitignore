@@ -13,3 +13,8 @@ laundry-payments-*.csv
 # Never commit secrets
 .env
 *.pem
+
+# Build output and dependencies
+node_modules/
+dist/
+*.tsbuildinfo
